@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Entre Nós: treino de habilidades sociais em jogo</title>
+<meta name="claude:search" content="Treino de habilidades sociais em formato de jogo, inspirado no treinamento de habilidades sociais (Del Prette e Caballo) com toque de DBT, gameful learning e plano COM-B. Tem avaliação inicial, missões, aula com modelo, ensaio comportamental em 18 cenas, pensamento antes de falar, voz e postura, devolutiva com reforço, termômetro de desconforto, tarefa de casa graduada, relaxamento, pontos, nível e conquistas.">
+<style>
+:root{--coral:#D96C63;--rosa:#E9A39C;--verde:#5E7D73;--menta:#DDEAE2;--creme:#F7F3EF;--grafite:#3F434B;--card:#fff;--linha:#E6DFD8}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--grafite);font:17px/1.65 'Nunito Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+h1,h2,.serif{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Nunito+Sans:wght@400;700;800&display=swap">
+</head>
+<body>
+
+<style>
+.top{max-width:880px;margin:0 auto;padding:26px 20px 6px}
+.top h1{font-size:2.6rem;line-height:1.1;margin:0 0 6px;color:var(--verde)}
+.top p{margin:0 0 10px;max-width:64ch}
+nav.tabs{max-width:880px;margin:0 auto;padding:6px 20px;display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;background:#fff;z-index:5}
+nav.tabs button{border:1px solid var(--linha);background:var(--card);border-radius:999px;padding:8px 18px;font-weight:700}
+nav.tabs button[aria-selected=true]{background:var(--verde);color:#fff;border-color:var(--verde)}
+main{max-width:880px;margin:0 auto;padding:10px 20px 70px}
+.painel[hidden]{display:none}
+.btn{border:0;border-radius:999px;padding:10px 22px;font-weight:800;background:var(--coral);color:#fff}
+.btn.sec{background:transparent;color:var(--grafite);border:1px solid var(--linha)}
+.btn[disabled]{opacity:.5;cursor:default}
+.acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:28px;padding:22px;margin-bottom:16px;box-shadow:0 2px 10px rgba(63,67,75,.05)}
+.card h2{font-size:1.8rem;margin:0 0 6px;color:var(--verde)}
+.tag{display:inline-block;border-radius:999px;padding:2px 12px;font-size:.8rem;font-weight:800;background:var(--menta);color:var(--verde)}
+.tag.p{background:#F6E2DF;color:#A44A42}
+.barra{height:12px;border-radius:999px;background:var(--linha);overflow:hidden}
+.barra div{height:100%;width:0;border-radius:999px;transition:width .7s ease}
+.c-o{background:var(--coral)}.c-r{background:var(--verde)}.c-a{background:var(--rosa)}
+.aviso{font-size:.85rem;background:var(--card);border-left:4px solid var(--coral);border-radius:12px;padding:8px 12px;margin-top:12px}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:20;display:grid;gap:8px;width:min(92vw,420px)}
+.toast{background:var(--verde);color:#fff;border-radius:20px;padding:10px 16px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.toast.n{background:var(--coral)}
+</style>
+<header class="top">
+<h1>Entre Nós</h1>
+<p>Um treino de habilidades sociais em formato de jogo. Cada sessão segue o caminho de um treino de verdade: avaliar, aprender com um modelo, ensaiar, receber devolutiva e levar uma tarefa para a vida. Use este espaço de forma leve e curiosa: não há nota para a sua pessoa, só prática.</p>
+<div class="ajustes" role="group" aria-label="Ajustes de conforto"><button class="btn sec" data-aj="gg" aria-pressed="false">Texto maior</button><button class="btn sec" data-aj="rm" aria-pressed="false">Menos movimento</button><button class="btn sec" data-aj="foco" aria-pressed="false">Modo foco</button></div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Seções do jogo">
+<button role="tab" data-tab="treino" aria-selected="true">Treino</button>
+<button role="tab" data-tab="oficina" aria-selected="false">Ensaio livre</button>
+<button role="tab" data-tab="relaxar" aria-selected="false">Relaxamento</button>
+<button role="tab" data-tab="registro" aria-selected="false">Registro <span id="cont" aria-live="polite">0/7</span></button>
+</nav>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<main>
+
+<style>
+.hud{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--linha);border-radius:24px;padding:10px 16px;margin:8px 0 14px}
+.hud .nv b{display:block;font-size:.95rem}
+.hud .nv small{font-size:.8rem;opacity:.8}
+.hud .nv .barra{margin:4px 0 2px}
+.hud .nv .barra div{background:var(--verde)}
+.stats{display:flex;gap:14px}
+.hs{text-align:center;min-width:56px}
+.hs b{display:block;font-size:1.3rem;line-height:1.1;color:var(--coral)}
+.hs small{font-size:.75rem;opacity:.8}
+@media (max-width:620px){.hud{grid-template-columns:auto 1fr}.stats{grid-column:1/-1;justify-content:space-around}}
+.mapa{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+.fase{background:var(--card);border:2px solid var(--linha);border-radius:22px;padding:12px 14px;text-align:left}
+.fase small{display:block;opacity:.85}
+.fase b{display:block}
+.fase.atual{border-color:var(--coral)}
+.fase.feita{background:var(--menta)}
+.fase:disabled{opacity:.5;cursor:default}
+.est{color:var(--coral);font-weight:800;letter-spacing:.05em}
+.prog{display:flex;align-items:center;gap:10px;font-size:.85rem;margin:0 0 12px}
+.prog .barra{flex:1}.prog .barra div{background:var(--coral)}
+.cena{background:var(--card);border:1px solid var(--linha);border-radius:28px;padding:22px;margin-bottom:14px;box-shadow:0 2px 10px rgba(63,67,75,.05)}
+.rot{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--coral);font-weight:800}
+.cena h2{font-size:1.8rem;margin:2px 0 8px;color:var(--verde)}
+.cena h3{font-size:1.35rem;margin:16px 0 4px;color:var(--verde)}
+.bolha{display:flex;gap:10px;align-items:flex-start;margin:12px 0}
+.av{flex:0 0 38px;height:38px;border-radius:50%;background:var(--rosa);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.av.eu{background:var(--verde)}
+.fala{background:var(--creme);border-radius:6px 20px 20px 20px;padding:10px 14px;max-width:92%}
+.fala.eu{background:var(--menta);border-radius:20px 6px 20px 20px}
+.fala small{display:block;font-weight:800;opacity:.75}
+.fala .an{display:block;font-size:.85rem;color:var(--coral);font-weight:700;margin-top:2px}
+.opcoes{display:grid;gap:10px;margin:14px 0}
+.opcoes button,.tons button{width:100%;text-align:left;background:var(--creme);border:2px solid transparent;border-radius:20px;padding:12px 16px}
+.opcoes button:hover,.tons button:hover{border-color:var(--rosa)}
+.tons{display:grid;gap:10px;margin:12px 0}
+.tons small{display:block;opacity:.8}
+.term{background:var(--creme);border-radius:20px;padding:10px 14px;margin:12px 0}
+.term label{font-size:.9rem;display:block}
+.term input{width:100%;accent-color:var(--coral)}
+.comp{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0;font-size:.92rem}
+.comp b.ok{color:var(--verde)}.comp b.nao{color:#A44A42}
+.res{border-top:1px dashed var(--linha);margin-top:16px;padding-top:14px}
+.med{display:grid;grid-template-columns:130px 1fr 90px;align-items:center;gap:10px;margin:8px 0;font-size:.9rem}
+@media (max-width:520px){.med{grid-template-columns:96px 1fr 70px}}
+.ganho{display:inline-block;background:var(--coral);color:#fff;border-radius:999px;padding:2px 14px;font-weight:800;animation:sobe .6s ease}
+@keyframes sobe{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.sand{background:var(--menta);border-radius:18px;padding:10px 14px;margin:10px 0}
+.sand p{margin:4px 0}
+.dica{background:var(--creme);border-left:4px solid var(--coral);border-radius:12px;padding:10px 14px;margin:10px 0}
+details.alt{margin-top:10px;background:var(--creme);border-radius:18px;padding:8px 14px}
+details.alt summary{cursor:pointer;font-weight:800}
+.alt .it{border-top:1px solid var(--linha);padding:8px 0;font-size:.92rem}
+.crit{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0}
+.crit div{background:var(--creme);border-radius:18px;padding:10px 12px;font-size:.92rem}
+.crit b{display:block;color:var(--coral)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips span{background:var(--menta);color:var(--verde);border-radius:999px;padding:3px 12px;font-weight:800;font-size:.85rem}
+.modelo{background:var(--card);border:2px dashed var(--rosa);border-radius:22px;padding:6px 16px 10px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.gi{background:var(--creme);border-radius:20px;padding:12px;text-align:center}
+.gi b{display:block;font-size:1.6rem;color:var(--coral);line-height:1.2}
+.degraus{display:grid;gap:10px;margin:10px 0}
+.degraus button{text-align:left;background:var(--creme);border:2px solid transparent;border-radius:20px;padding:12px 16px}
+.degraus button[aria-pressed=true]{border-color:var(--coral);background:var(--card)}
+.degraus small{display:block;font-weight:800;color:var(--coral)}
+textarea.tx,input.tx{width:100%;border:1px solid var(--linha);background:var(--creme);color:inherit;border-radius:16px;padding:10px 14px;font:inherit}
+.estilo{display:grid;grid-template-columns:150px 1fr 40px;gap:10px;align-items:center;font-size:.9rem;margin:6px 0}
+.estilo .barra div{background:var(--verde)}
+.ant{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;margin:8px 0}
+.steps{display:flex;gap:6px;margin:12px 0 6px;padding:0;list-style:none}
+.steps li{flex:1;text-align:center;font-size:.82rem;font-weight:800;padding:6px 4px;border-radius:999px;background:var(--creme);opacity:.75}
+.steps li.on{background:var(--coral);color:#fff;opacity:1}
+.steps li.ok{background:var(--menta);color:var(--verde);opacity:1}
+.missao{background:var(--menta);border-radius:18px;padding:10px 14px;margin:10px 0}
+.cb{background:var(--creme);border-radius:20px;padding:12px 14px;margin:12px 0}
+.cb .term{background:var(--card);margin:8px 0}
+.cb .dica{background:var(--card)}
+.ajustes{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.ajustes .btn{padding:6px 14px;font-size:.85rem}
+.ajustes .btn[aria-pressed=true]{background:var(--verde);color:#fff;border-color:var(--verde)}
+body.gg{font-size:20px}
+body.rm *{animation:none!important;transition:none!important}
+body.foco .stats,body.foco #toasts{display:none}
+body.foco .hud{grid-template-columns:auto 1fr}
+@media (max-width:520px){.ant,.estilo{grid-template-columns:100px 1fr 30px}}
+</style>
+<section id="p-treino" class="painel" role="tabpanel">
+<div id="hud"></div>
+<div id="jogo"></div>
+<details class="alt" style="margin-top:12px"><summary>Como este jogo se apoia no treinamento de habilidades sociais</summary>
+<div class="it">Cada sessão reúne as etapas usadas em treinos de habilidades sociais, como os de Del Prette e Del Prette e de Caballo: <b>avaliação inicial</b>, <b>instrução</b> (a aula), <b>modelação</b> (o modelo), <b>ensaio comportamental</b> (as cenas), <b>feedback e reforço</b> (a devolutiva), <b>procedimentos cognitivos</b> (o pensamento antes de falar), <b>relaxamento</b> e <b>tarefa de casa</b>.</div>
+<div class="it">O desempenho é observado em componentes: o que se diz (verbal), a voz (ritmo e tom), o olhar e a postura (não verbal), o pensamento (cognitivo) e o corpo (respiração e tensão). Os três medidores correspondem aos critérios de competência social: atingir o objetivo da situação, cuidar da relação e preservar o autorrespeito e os direitos de todos.</div>
+<div class="it"><b>Gameful learning:</b> cada sessão tem uma missão clara, você escolhe por onde começar, os desafios são graduados, o feedback é imediato e o progresso é visível. <b>COM-B:</b> ao fechar a sessão, você confere Capacidade (sei como fazer?), Oportunidade (tenho momento, lugar e pessoa?) e Motivação (importa para mim?) e monta um plano Se, então.</div>
+<div class="it">As cenas variam de pessoa para pessoa: há ansiedade antes de falar, sensibilidade a ambientes, esquecimentos, impulso de interromper e emoções muito intensas. Use as que fazem sentido para você e pule as outras.</div>
+<div class="it">O toque de DBT está nas habilidades FAST, GIVE, DEAR MAN e STOP. Esta é uma ferramenta educativa, não o inventário IHS-Del-Prette, e não substitui avaliação nem terapia.</div></details>
+<p class="aviso">Cenas ilustrativas, sem pessoas reais. O jogo não guarda nada do que você escreve. Se na vida real houver ameaça, agressão física, humilhação constante ou medo, isso não é treino de comunicação. No Brasil: Ligue 180 (mulheres) e 190. Na Espanha: 016 e 112.</p>
+</section>
+
+<style>
+.campo{margin:12px 0}
+.campo label{display:block;font-weight:800;font-size:.95rem}
+.campo label small{font-weight:400;opacity:.8}
+.campo input[type=text],.campo textarea{width:100%;border:1px solid var(--linha);background:var(--creme);color:inherit;border-radius:16px;padding:10px 14px;font:inherit}
+.prev{background:var(--menta);border-radius:20px;padding:14px 16px;min-height:60px;white-space:pre-wrap}
+.checks{display:grid;gap:6px;margin-top:6px}
+.checks label{display:flex;gap:8px;align-items:flex-start;font-size:.92rem}
+.checks input{accent-color:var(--verde);margin-top:6px}
+.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:620px){.duas{grid-template-columns:1fr}}
+</style>
+<section id="p-oficina" class="painel" role="tabpanel" hidden>
+<div class="card">
+<h2>Ensaio livre: monte a sua frase</h2>
+<p>Agora é com uma situação sua. Use a estrutura DEAR MAN, em frases curtas e com as suas palavras. Nada fica salvo.</p>
+<div class="campo"><label for="f-sit">Situação <small>(só para você)</small></label><input id="f-sit" type="text" placeholder="Ex.: dividir as tarefas de casa"></div>
+<div class="campo"><label for="f-d">D, Descrever <small>o fato, sem julgamento</small></label><textarea id="f-d" rows="2" placeholder="Nos últimos dias, a louça tem ficado comigo."></textarea></div>
+<div class="campo"><label for="f-e">E, Expressar <small>como isso pesa para você</small></label><textarea id="f-e" rows="2" placeholder="Isso tem pesado para mim."></textarea></div>
+<div class="campo"><label for="f-a">A, Afirmar <small>um pedido claro e pequeno</small></label><textarea id="f-a" rows="2" placeholder="Você pode cuidar do jantar nos dias pares?"></textarea></div>
+<div class="campo"><label for="f-r">R, Reforçar <small>o que melhora para os dois</small></label><textarea id="f-r" rows="2" placeholder="Assim a gente termina o dia com mais energia para ficar junto."></textarea></div>
+<div class="acoes"><button class="btn sec" id="ex">Ver um exemplo</button><button class="btn sec" id="limpa">Limpar</button></div>
+</div>
+<div class="card">
+<h2>Sua frase</h2>
+<div class="prev" id="prev" aria-live="polite">Preencha os campos acima para ver a frase completa.</div>
+<div class="acoes"><button class="btn" id="copia">Copiar frase</button><span id="ok" aria-live="polite"></span></div>
+<p style="font-size:.9rem;margin-bottom:0">Lembrete do MAN: <b>M</b>ente atenta (um assunto de cada vez), <b>A</b>parecer confiante (voz calma, corpo firme), <b>N</b>egociar (ter uma alternativa).</p>
+</div>
+<div class="card">
+<h2>Revise antes de dizer</h2>
+<div class="tres">
+<div><b>Pensamento</b>
+<div class="checks">
+<label><input type="checkbox">Troquei o “vai dar errado” por uma ideia mais equilibrada</label>
+<label><input type="checkbox">Separei fato de interpretação</label>
+</div></div>
+<div><b>Autorrespeito (FAST)</b>
+<div class="checks">
+<label><input type="checkbox">Justo: não ataco nem me anulo</label>
+<label><input type="checkbox">Sem desculpas em excesso</label>
+<label><input type="checkbox">Sigo os meus valores</label>
+<label><input type="checkbox">Verdadeiro: sem inventar</label>
+</div></div>
+<div><b>Relação (GIVE)</b>
+<div class="checks">
+<label><input type="checkbox">Gentil: sem sarcasmo</label>
+<label><input type="checkbox">Interesse: ouço o outro lado</label>
+<label><input type="checkbox">Valido o que a pessoa sente</label>
+<label><input type="checkbox">Jeito leve</label>
+</div></div>
+<div><b>Voz, olhar e postura</b>
+<div class="checks">
+<label><input type="checkbox">Voz firme e ritmo tranquilo</label>
+<label><input type="checkbox">Olho na pessoa</label>
+<label><input type="checkbox">Postura aberta, ombros soltos</label>
+<label><input type="checkbox">Respirei fundo antes de falar</label>
+</div></div>
+</div>
+</div>
+<div class="card">
+<h2>Termômetro: ensaie e meça</h2>
+<p>Diga a frase em voz alta duas vezes. Meça o desconforto de 0 a 10 antes e depois. Ele costuma cair com a repetição.</p>
+<div class="duas">
+<div class="term"><label for="t1">Antes: <b id="v1">5</b></label><input id="t1" type="range" min="0" max="10" value="5"></div>
+<div class="term"><label for="t2">Depois: <b id="v2">5</b></label><input id="t2" type="range" min="0" max="10" value="5"></div>
+</div>
+<p id="difer" aria-live="polite" style="margin-bottom:0"></p>
+</div>
+</section>
+
+<style>
+.respira{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0}
+.bola{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--rosa),var(--coral));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;text-align:center;transform:scale(.7);transition:transform 4s ease-in-out}
+.bola.in{transform:scale(1.05)}
+.bola.out{transform:scale(.7);transition-duration:6s}
+.stop{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+@media (max-width:620px){.stop{grid-template-columns:1fr 1fr}}
+.stop div{background:var(--creme);border-radius:20px;padding:12px}
+.stop b{display:block;font-size:1.3rem;color:var(--coral)}
+.hora{background:var(--menta);border-radius:20px;padding:14px 16px;margin-top:12px}
+#mins .btn[aria-pressed=true]{background:var(--verde);color:#fff;border-color:var(--verde)}
+.mus{display:grid;gap:8px;margin:10px 0}
+.mus label{display:flex;gap:10px;align-items:flex-start;background:var(--creme);border-radius:18px;padding:10px 14px}
+.mus input{accent-color:var(--verde);margin-top:6px}
+</style>
+<section id="p-relaxar" class="painel" role="tabpanel" hidden>
+<div class="card">
+<h2>Pausa: quando a emoção sobe</h2>
+<p>Pausar protege você e a outra pessoa. Na DBT, o passo a passo se chama STOP.</p>
+<div class="stop">
+<div><b>S</b>Parar. Não reaja agora.</div>
+<div><b>T</b>Tomar distância: um passo atrás ou outro cômodo.</div>
+<div><b>O</b>Observar o corpo, os pensamentos e os fatos.</div>
+<div><b>P</b>Prosseguir com atenção, depois da pausa.</div>
+</div>
+</div>
+<div class="card">
+<h2>Respire com expiração longa</h2>
+<p>Inspire pelo nariz por 4 segundos e solte o ar devagar por 6. A expiração mais longa ajuda o corpo a sair do alerta. Se tonturas aparecerem, pare e respire normalmente.</p>
+<div class="respira">
+<div class="bola" id="bola" aria-hidden="true"></div>
+<div id="fase" class="serif" style="font-size:1.6rem" aria-live="polite">Pronto para começar</div>
+<div id="ciclos">Ciclos: 0</div>
+<button class="btn" id="resp">Começar</button>
+</div>
+</div>
+<div class="card">
+<h2>Relaxamento muscular rápido</h2>
+<p>Em cada grupo, aperte com suavidade por 5 segundos e solte por 10, notando a diferença. Pare se sentir dor. Marque conforme for fazendo.</p>
+<div class="mus">
+<label><input type="checkbox">Mãos e antebraços: feche as mãos, depois abra devagar.</label>
+<label><input type="checkbox">Ombros: leve em direção às orelhas, depois solte.</label>
+<label><input type="checkbox">Testa e mandíbula: franza a testa e cerre os dentes de leve, depois solte.</label>
+<label><input type="checkbox">Barriga: contraia levemente, depois solte e respire.</label>
+<label><input type="checkbox">Pernas e pés: estique os dedos dos pés, depois solte.</label>
+</div>
+</div>
+<div class="card">
+<h2>Combine a hora da volta</h2>
+<p>Sair sem dizer quando volta pode soar como abandono. Escolha quanto tempo você precisa.</p>
+<div class="acoes" id="mins"></div>
+<div class="hora"><span id="fraseHora"></span></div>
+<div class="acoes"><button class="btn sec" id="copiaHora">Copiar frase</button><span id="okHora" aria-live="polite"></span></div>
+</div>
+</section>
+
+<style>
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:10px}
+.hab{background:var(--card);border:1px solid var(--linha);border-radius:24px;padding:16px}
+.hab.trava{opacity:.55}
+.hab h3{margin:0 0 4px;font-size:1.05rem;color:var(--verde)}
+.hab .sig{font-weight:800;color:var(--coral);font-size:.85rem}
+.hab p{margin:6px 0;font-size:.92rem}
+</style>
+<section id="p-registro" class="painel" role="tabpanel" hidden>
+<h2 class="serif" style="font-size:1.7rem;color:var(--verde);margin:6px 0">Tarefas de casa</h2>
+<div class="grade" id="tarefas"></div>
+<h2 class="serif" style="font-size:1.7rem;color:var(--verde);margin:18px 0 6px">Habilidades</h2>
+<p>Cada habilidade abre quando você alcança as três estrelas em todas as partes de uma cena que a usa.</p>
+<div class="grade" id="grade"></div>
+<h2 class="serif" style="font-size:1.7rem;color:var(--verde);margin:18px 0 6px">Conquistas</h2>
+<div class="grade" id="conq"></div>
+</section>
+
+</main>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function O(t,e,v,f,r){return {t:t,e:e,v:v,f:f,r:r}}
+function P(a,b,c,l,x){return [{t:a,k:"d",l:l[0],x:x[0]},{t:b,k:"d",l:l[1],x:x[1]},{t:c,k:"b"}]}
+
+/* ---------- Dados ---------- */
+var HAB={
+fast:{n:"FAST",t:"Autorrespeito",d:"Justo, Sem desculpas em excesso, Seguir meus valores, Verdadeiro.",ex:"Hoje eu não consigo."},
+give:{n:"GIVE",t:"Cuidar da relação",d:"Gentil, Interesse, Validar, Jeito leve.",ex:"Entendo que é importante para você, e posso oferecer outra coisa."},
+dearman:{n:"DEAR MAN",t:"Pedir com clareza",d:"Descrever, Expressar, Afirmar, Reforçar, com mente atenta, confiança e negociação.",ex:"Quando acontece X, eu me sinto Y, e preciso de Z."},
+stop:{n:"STOP",t:"Pausa antes de reagir",d:"Parar, Tomar distância, Observar, Prosseguir com atenção.",ex:"Preciso de 20 minutos e volto às 20h."},
+reparo:{n:"Reparo sem autopunição",t:"Consertar com compaixão",d:"Assumir o que foi demais, ouvir o outro e tratar a si mesmo com gentileza, porque a vergonha dificulta o reparo.",ex:"Levantei a voz e foi demais. Quero ouvir você."},
+validacao:{n:"Validar sem acomodar",t:"Apoiar sem entrar no ciclo",d:"Reconhecer o sofrimento e a presença, sem repetir o alívio imediato que mantém o ciclo.",ex:"Vejo que está difícil. Estou aqui com você."},
+limite:{n:"Limite de comportamento",t:"Limite sem atacar a pessoa",d:"Falar do comportamento, não do valor da pessoa, e dizer o que você vai fazer.",ex:"Não consigo conversar com gritos. Saio 20 minutos e volto."}
+};
+var FASES=[
+{n:"Recusar pedidos e defender direitos",c:"Assertividade",def:"Dizer não com clareza, sem agredir e sem se anular, e propor uma alternativa quando fizer sentido.",
+ mod:{sit:"Alguém pede um favor que você não pode atender.",l:[["Colega","Dá para você cobrir meu horário amanhã?",""],["Você","Entendo que está difícil. Amanhã eu não consigo. Posso te ajudar a procurar outra pessoa.","Verbal: valida, limite em uma frase, alternativa"]],nv:"Voz firme e ritmo tranquilo, olhar na pessoa, postura aberta.",pe:"Pensamento: posso dizer não e continuar sendo alguém que ajuda."},
+ tar:[["Degrau 1, baixo risco","Recusar uma oferta simples que você não quer, com uma frase educada."],["Degrau 2, risco médio","Recusar um pedido de alguém próximo usando validar, limite e alternativa."],["Degrau 3, mais desafiador","Recusar um pedido recorrente que hoje pesa em você."]]},
+{n:"Fazer pedidos e expressar incômodos",c:"Assertividade",def:"Descrever o fato, dizer como ele afeta você e fazer um pedido claro e pequeno, sem acusar.",
+ mod:{sit:"A louça se acumula e fica quase sempre com você.",l:[["Pessoa que você ama","Pode falar, estou ouvindo.",""],["Você","Nos últimos dias, a louça tem ficado comigo, e isso tem pesado para mim. Você pode cuidar do jantar nos dias pares?","Verbal: fato, sentimento, pedido claro"]],nv:"Voz neutra, sem sarcasmo, olhar na pessoa, momento calmo.",pe:"Pensamento: pedir algo concreto é justo."},
+ tar:[["Degrau 1, baixo risco","Pedir algo simples a alguém de confiança, como baixar o volume ou trocar de lugar."],["Degrau 2, risco médio","Fazer um pedido concreto em casa usando descrever, expressar e pedir."],["Degrau 3, mais desafiador","Fazer um pedido a alguém com mais poder, com uma alternativa pronta."]]},
+{n:"Autocontrole e manejo de conflitos",c:"Autocontrole da agressividade",def:"Perceber o alerta no corpo, pausar com hora de volta, voltar no horário e reparar sem se punir.",
+ mod:{sit:"A conversa esquenta e o corpo entra em alerta.",l:[["Você","Estou no meu limite. Preciso de 20 minutos e volto às 20h.","Verbal: pausa com hora de volta"],["Você, ao voltar","Levantei a voz e foi demais. Quero ouvir você.","Verbal: reparo sem autopunição"]],nv:"Respiração com expiração longa durante a pausa, voz baixa e firme ao voltar.",pe:"Pensamento: errei em um momento e posso reparar."},
+ tar:[["Degrau 1, baixo risco","Notar um sinal de alerta no corpo em um dia comum e respirar com expiração longa por 1 minuto."],["Degrau 2, risco médio","Usar a pausa com hora de volta em uma discordância leve."],["Degrau 3, mais desafiador","Voltar e reparar depois de um momento em que você exagerou, sem se punir."]]},
+{n:"Empatia e apoio com limites",c:"Empatia e solidariedade",def:"Reconhecer o que a outra pessoa sente e estar presente, sem entrar em ciclos que mantêm o sofrimento e sem aceitar gritos.",
+ mod:{sit:"Alguém que você ama está em sofrimento intenso.",l:[["Você","Vejo que está difícil. Estou aqui com você.","Verbal: valida e oferece presença"],["Você, diante de gritos","Quero ouvir você e não consigo com gritos. Saio 20 minutos e volto.","Verbal: limite de comportamento com volta"]],nv:"Voz suave e firme, olhar acolhedor, distância confortável.",pe:"Pensamento: posso estar presente sem resolver tudo."},
+ tar:[["Degrau 1, baixo risco","Dizer uma frase de validação a alguém, como “Vejo que está difícil”."],["Degrau 2, risco médio","Oferecer presença sem repetir uma resposta de reasseguramento."],["Degrau 3, mais desafiador","Anunciar um limite de comportamento com hora de volta em um momento de tensão, se houver segurança."]]},
+{n:"Integração: a conversa difícil",c:"Generalização",def:"Na última sessão, você combina preparação, validação, limite e reparo em uma só conversa, como na vida real.",
+ mod:{sit:"Uma conversa difícil está marcada para hoje.",l:[["Você","Quero muito conversar. Se eu precisar de pausa, aviso e volto.","Verbal: combina a pausa antes"]],nv:"Voz calma, respiração lenta, postura aberta.",pe:"Pensamento: não preciso fazer tudo perfeito."},
+ tar:[["Degrau 1, baixo risco","Combinar com alguém, antes de uma conversa, como pedir uma pausa se precisar."],["Degrau 2, risco médio","Conduzir uma conversa de 10 minutos com pausa combinada."],["Degrau 3, mais desafiador","Aplicar a sequência completa em uma conversa difícil real, se houver segurança."]]}
+];
+var ES={p:"Passivo",a:"Agressivo",s:"Assertivo",e:"Evitativo",x:"Desequilibrado"};
+var VERB={s:"Claro, específico e respeitoso.",p:"Cedeu o próprio limite.",a:"Atacou a pessoa em vez de falar do fato.",e:"Evitou o assunto.",x:"Rodeios, desculpas ou autopunição."};
+var TONS=[
+{n:"Calmo e firme",d:"Voz firme, ritmo tranquilo, olhar na pessoa, postura aberta.",m:[5,5,5],ok:true,r:"Voz firme, ritmo tranquilo, olhar na pessoa.",f:"O jeito de dizer reforça a mensagem: voz firme, ritmo tranquilo e olhar na pessoa ajudam os três medidores."},
+{n:"Apressado, pedindo desculpa",d:"Voz baixa e rápida, olhar desviado, ombros encolhidos.",m:[-5,0,-15],ok:false,r:"Voz baixa e rápida, pedindo desculpa.",f:"Falar depressa e pedir desculpa a mais enfraquece o que você disse e pesa no autorrespeito. Ensaie falar mais devagar."},
+{n:"Seco, com ironia",d:"Tom cortante, sorriso de canto, braços cruzados.",m:[-5,-25,-5],ok:false,r:"Tom cortante e irônico.",f:"A ironia machuca a relação mesmo quando as palavras estão certas. Ensaie um tom neutro."}
+];
+var SC=[
+{id:"plantao",m:0,h:"fast",t:"O plantão de sábado",dica:"Validar a pessoa e dizer o limite em uma frase costuma ser mais forte do que uma explicação longa.",
+ pens:P("Se eu disser não, ela vai achar que sou egoísta.","Eu não posso decepcionar ninguém.","Posso dizer não e continuar sendo alguém que ajuda. Meu descanso também conta.",["leitura mental","exigência (“tenho que”)"],["Você está adivinhando o que a outra pessoa pensa.","Uma regra rígida que não deixa espaço para os seus limites."]),
+ turns:[{c:"Uma colega pede, pela terceira vez no mês, que você cubra o plantão dela no sábado. Você tinha planejado descansar.",q:"Colega",say:"Será que você consegue cobrir meu sábado de novo? Prometo que é a última vez.",o:[
+ O("Claro, sem problema. Eu dou um jeito.","p",[30,55,10],"A paz volta agora, mas o custo é o seu descanso e, com o tempo, o ressentimento. O pedido tende a voltar.","Ela agradece, aliviada. Na semana seguinte, o pedido volta."),
+ O("De novo? Você acha que eu não tenho vida?","a",[40,15,55],"Protege o seu limite, mas ataca a pessoa. A conversa vira defesa e a relação paga o preço.","Ela fica sem graça e responde na defensiva: “Também não precisa falar assim.”"),
+ O("Entendo que está apertado para você. Neste sábado eu não consigo. Posso ajudar a procurar outra pessoa para cobrir.","s",[85,80,85],"Valida, diz o limite em uma frase e oferece uma alternativa. Cuida dos dois lados.","Ela respira fundo: “Tudo bem, obrigada por avisar. Vou ver com outra pessoa.”"),
+ O("Deixar a mensagem sem resposta e torcer para ela esquecer.","e",[20,30,30],"Adia o desconforto, mas a pessoa fica sem resposta e a ansiedade fica com você.","Ela manda outra mensagem, mais insistente, e você sente o peito apertar.")]}]},
+{id:"visita",m:0,h:"give",t:"A visita de última hora",dica:"Dizer sim a um encontro curto pode ser a forma de dizer não a uma semana inteira, sem perder o vínculo.",
+ pens:P("Se eu recusar, vão ficar magoados para sempre.","Família sempre tem que receber família.","Posso receber de um jeito que cabe em mim e manter o carinho.",["catastrofização","regra rígida (“tem que”)"],["Você está imaginando o pior desfecho possível.","Uma regra que não olha para o seu limite real."]),
+ turns:[{c:"Um familiar liga na véspera. Sua casa e sua energia estão no limite.",q:"Familiar",say:"Vamos passar uma semana aí, chegamos amanhã! Vai ser ótimo!",o:[
+ O("Tudo bem, podem vir.","p",[25,50,10],"Você ganha a aprovação agora e perde a semana. Aceitar por medo de desagradar não é generosidade, é acomodação.","Eles comemoram. Você desliga com um nó no estômago e começa a arrumar a casa."),
+ O("Vocês nunca avisam nada, isso é falta de respeito!","a",[35,10,50],"A queixa pode ter razão, mas o tom de ataque faz a pessoa se defender em vez de ouvir.","O clima azeda. Eles dizem que só queriam ver você e desligam magoados."),
+ O("Fico feliz que queiram me ver. Uma semana inteira eu não consigo receber. Posso receber vocês para um jantar no sábado.","s",[85,85,85],"Vínculo preservado e limite claro, com uma alternativa concreta.","Há um silêncio curto. Depois: “Ah, tudo bem. Sábado a gente combina.”"),
+ O("Desculpa, desculpa, é que estou muito mal, não queria falar, desculpa mesmo...","x",[45,50,35],"Pedir desculpa três vezes dilui o limite e abre espaço para insistência. Uma frase basta.","Eles insistem: “Imagina, a gente se ajeita, não precisa se preocupar.”")]}]},
+{id:"convite",m:0,h:"fast",t:"O convite de sexta",dica:"Ser verdadeiro não exige contar tudo. Basta não inventar: “hoje não vou” já é uma resposta honesta.",
+ pens:P("Se eu faltar de novo, vão me excluir do grupo.","Preciso de uma boa desculpa, senão vão achar que não me importo.","Posso dizer a verdade em uma frase e propor outro encontro.",["adivinhação do futuro","leitura mental"],["Você prevê um desfecho ruim sem evidência.","Você supõe o que os outros pensam."]),
+ turns:[{c:"Um grupo de amigos chama para a saída de sexta à noite. Você não quer ir e já faltou nas últimas vezes.",q:"Amigos",say:"A gente vai sair sexta, você vem, né? Já é a terceira vez que você falta.",o:[
+ O("Vou, mas olhando o relógio a noite toda.","p",[25,50,10],"Você está lá e não está. A presença sem vontade cansa e não aproxima.","Eles percebem que você está distante e não entendem por quê."),
+ O("Vocês sempre inventam programa em cima da hora.","a",[30,15,50],"Uma queixa genérica vira ataque e tira o foco do seu pedido real.","Alguém responde: “Nossa, só convidamos.”"),
+ O("Fico feliz de ter sido lembrado. Sexta eu não vou. Que tal um café no domingo?","s",[85,85,85],"Honesto, caloroso e com uma alternativa que mantém o vínculo.","“Fechado! Domingo, então.”"),
+ O("Inventar uma desculpa elaborada: dor de cabeça, trabalho, viagem.","e",[30,40,15],"Falta o T do FAST, ser verdadeiro. Uma desculpa inventada pede manutenção e fragiliza a confiança.","Eles aceitam, mas na próxima você vai precisar de outra história.")]}]},
+{id:"louca",m:1,h:"dearman",t:"A louça acumulada",dica:"Descrever o fato sem “sempre” e “nunca” deixa a outra pessoa sem motivo para se defender.",
+ pens:P("Se eu reclamar, vai virar briga.","A pessoa deveria perceber sozinha.","Pedir algo concreto é justo, e a pessoa pode simplesmente não ter reparado.",["catastrofização","exigência (“deveria”)"],["Você antecipa o pior.","Você espera adivinhação em vez de pedir."]),
+ turns:[{c:"Você divide a casa com alguém que ama, e a louça fica quase sempre com você. Você escolhe um momento calmo para conversar.",q:"Pessoa que você ama",say:"Pode falar, estou ouvindo.",o:[
+ O("Suspirar alto e lavar tudo em silêncio.","p",[10,35,15],"Comunicação indireta: você espera que a outra pessoa adivinhe. Raramente funciona.","A pessoa nem percebe e segue vendo série."),
+ O("Você nunca faz nada nesta casa!","a",[30,10,45],"Generalizações como nunca e sempre soam como ataque, e a pessoa passa a se defender.","“Nunca? Eu fiz o almoço ontem!” E a conversa vira inventário de erros."),
+ O("Nos últimos dias, a louça tem ficado comigo, e isso tem pesado para mim. Você pode cuidar do jantar nos dias pares? Assim a gente termina o dia com mais energia.","s",[85,80,85],"Descreve, expressa, pede algo claro e mostra o ganho para os dois.","“Tem razão, não tinha reparado. Fico com o jantar nos dias pares.”"),
+ O("Acho que a gente podia se organizar melhor, né?","x",[45,65,50],"Gentil, mas vago. Sem um pedido concreto, nada muda.","“É, podia. Depois a gente vê.” E nada muda.")]}]},
+{id:"prazo",m:1,h:"dearman",t:"O prazo apertado",dica:"Pedir com uma alternativa pronta (entregar parte antes) é negociar, e negociar aumenta as chances de um sim.",
+ pens:P("Pedir mais prazo vai mostrar que sou incompetente.","Chefia nunca aceita nada que eu peço.","Pedir um ajuste com um plano é uma atitude profissional.",["rotulagem","generalização"],["Você transforma um pedido em um rótulo sobre você.","“Nunca” raramente é verdade."]),
+ turns:[{c:"Você precisa de mais tempo para entregar um trabalho, e quem decide o prazo tem mais poder do que você.",q:"Chefia",say:"Preciso do relatório na terça. Tudo certo?",o:[
+ O("Entregar correndo, sem avisar, e esperar que ninguém note.","p",[25,45,10],"Você assume o risco sozinho e perde a chance de negociar.","Na terça, o relatório chega incompleto e a pergunta é: “Por que não avisou?”"),
+ O("Esse prazo é impossível, vocês não planejam nada.","a",[30,15,45],"Pode soar verdadeiro, mas rende uma discussão em vez de mais tempo.","A conversa vira defesa. O prazo continua terça."),
+ O("O prazo atual é terça. Preciso de até quinta para entregar com qualidade. Se for possível, entrego a primeira parte na terça.","s",[85,75,80],"Fato, pedido claro e uma alternativa para negociar.","“Ok, quinta então, mas quero a primeira parte na terça.”"),
+ O("Desculpe incomodar, se não for pedir demais, talvez, quem sabe, será que dava um tempinho?","x",[40,60,30],"Cheio de suavizadores, o pedido perde força. Seja gentil e direto ao mesmo tempo.","“Hum, vou ver.” E a resposta nunca vem.")]}]},
+{id:"vizinho",m:1,h:"dearman",t:"A música do vizinho",dica:"Falar do efeito em você (“atrapalha meu sono”) soa menos como acusação do que falar do que a pessoa é.",
+ pens:P("Ele vai ficar bravo e me odiar no prédio.","Isso não é problema meu, ele deveria saber.","Posso explicar o efeito em mim com calma. Ele pode simplesmente não saber.",["catastrofização","exigência (“deveria”)"],["Você imagina o pior desfecho.","Você espera que a outra pessoa adivinhe."]),
+ turns:[{c:"O vizinho faz música alta depois das 23h. Você o encontra no elevador.",q:"Vizinho",say:"Oi, tudo bem?",o:[
+ O("Oi, tudo bem. (E não dizer mais nada.)","p",[5,45,10],"Você teve a chance e não usou. A noite seguinte será igual.","O elevador chega ao térreo. Nada muda."),
+ O("Sua música é um absurdo, vou chamar a polícia.","a",[30,5,45],"A ameaça fecha a conversa e transforma um vizinho em adversário.","Ele responde na defensiva e a relação azeda."),
+ O("Nos últimos dias, a música tem ficado alta depois das 23h e isso atrapalha meu sono. Dá para baixar o volume depois desse horário? Assim os dois dormimos melhor.","s",[85,80,85],"Descreve, expressa, pede e mostra o ganho mútuo.","“Poxa, não percebi. Pode deixar, depois das 23h eu abaixo.”"),
+ O("Deixar um bilhete sem assinatura na porta.","e",[30,25,35],"Evita o confronto, mas a mensagem chega sem rosto e costuma gerar suspeita, não mudança.","Ele lê o bilhete, não sabe de quem é e fica irritado.")]}]},
+{id:"esquentou",m:2,h:"stop",t:"A conversa esquentou",dica:"Dizer a hora da volta transforma a pausa em cuidado. Sem a hora, a pausa pode soar como abandono.",
+ pens:P("Se eu parar, vou perder o argumento.","Essa pessoa nunca me escuta.","Meu corpo está em alerta. Uma pausa com hora de volta cuida de nós dois.",["tudo ou nada","generalização"],["Você vê só duas saídas: ganhar ou perder.","“Nunca” raramente é verdade."]),
+ turns:[{c:"A discussão subiu de tom. Você sente o coração acelerado, a mandíbula tensa e vontade de rebater.",q:"Pessoa que você ama",say:"Você sempre faz isso, nunca me escuta!",o:[
+ O("Continuar rebatendo, ponto por ponto.","a",[20,10,30],"Com o sistema de ameaça no comando, o pensamento estreita e a conversa piora.","As vozes sobem juntas. Ninguém mais escuta."),
+ O("Calar e engolir para a briga acabar.","p",[15,40,10],"Parece calma, mas a emoção continua no corpo e costuma voltar depois.","A briga para, e o assunto fica no ar."),
+ O("Estou no meu limite. Preciso de 20 minutos e volto às 20h para a gente continuar.","s",[80,75,85],"Pausa combinada com hora de volta: protege você e a outra pessoa.","“Tá bom. Combinado, às 20h.” O corpo desacelera de verdade."),
+ O("Sair batendo a porta, sem dizer nada.","x",[20,15,40],"Pausa sem hora de volta pode soar como abandono, principalmente para quem já está inseguro.","A pessoa fica sozinha, sem saber se você volta.")]}]},
+{id:"mensagem",m:2,h:"stop",t:"A mensagem no calor",dica:"Entre o impulso e o envio cabe uma pausa. Um rascunho guardado nunca fere ninguém.",
+ pens:P("Se eu não responder já, perco a razão.","Essa pessoa quer me atingir.","Posso responder depois de me acalmar. A questão continua valendo em 20 minutos.",["tudo ou nada","leitura mental"],["Você vê só duas saídas: responder agora ou perder.","Você supõe a intenção do outro."]),
+ turns:[{c:"Você recebe uma mensagem que o irritou e já digitou uma resposta dura. O dedo está no botão de enviar.",q:"Narrador",say:"Visto às 21h47. Digitando...",o:[
+ O("Enviar agora, antes que eu desista.","a",[20,10,35],"A resposta sai quente e pode virar o assunto, no lugar da questão original.","A resposta chega em segundos e a discussão se multiplica por escrito."),
+ O("Apagar tudo e ignorar a pessoa por dias.","e",[15,20,30],"O silêncio punitivo machuca e não resolve o que incomodou.","A pessoa estranha o silêncio e passa a imaginar o pior."),
+ O("Guardar o rascunho, respirar e responder em 20 minutos com uma frase só sobre o que me incomodou.","s",[80,80,85],"Você regula antes de falar e escolhe a questão real.","A resposta curta chega calma e a conversa segue possível."),
+ O("Desabafar sobre a pessoa em um grupo de amigos.","x",[20,10,30],"Alivia na hora, mas espalha a briga, e a pessoa nem sabe o que incomodou.","O grupo opina. A questão real continua sem ser dita à pessoa certa.")]}]},
+{id:"reparo",m:2,h:"reparo",t:"Depois da explosão",dica:"Reparar é responsável, e se punir não ajuda: a vergonha aumenta e a pessoa acaba cuidando de você.",
+ pens:P("Eu sou uma pessoa horrível.","Se eu pedir desculpa, perco a autoridade.","Errei em um momento e posso reparar. Isso não me define.",["rotulagem","tudo ou nada"],["Você resume a pessoa que é em um erro.","Você vê só duas saídas."]),
+ turns:[{c:"Mais cedo você levantou a voz. Agora está mais calmo e a vergonha pesa. A pessoa está quieta no sofá.",q:"Pessoa que você ama",say:"...",o:[
+ O("Foi você que me provocou.","a",[25,10,35],"Explicar o que aconteceu é diferente de se justificar. Reparar continua sendo de quem levantou a voz.","A pessoa se fecha: “Então a culpa é minha.”"),
+ O("Fingir que nada aconteceu e seguir o dia.","e",[20,25,25],"A pessoa fica sem saber se pode confiar que será cuidada.","O silêncio dura o jantar inteiro."),
+ O("Levantei a voz e isso foi demais. Quero ouvir o que você estava tentando me dizer.","s",[85,90,75],"Assume o que foi demais, sem se humilhar, e abre espaço para o outro.","A pessoa respira: “Obrigada por voltar. Eu queria dizer que...”"),
+ O("Sou horrível, não mereço você.","x",[30,35,15],"A autocrítica pesada aumenta a vergonha e desloca o foco para você: a outra pessoa acaba cuidando de você.","A pessoa vira consoladora: “Não é assim...” E o assunto some.")]}]},
+{id:"pergunta",m:3,h:"validacao",t:"A mesma pergunta pela quinta vez",dica:"Presença sem repetir o alívio: reconheça o sofrimento e confie na capacidade da pessoa de atravessá-lo. Alinhe com quem a acompanha em tratamento.",
+ pens:P("Se eu não responder, a pessoa vai sofrer por minha culpa.","Eu preciso resolver esse sofrimento agora.","Posso estar presente sem resolver. A pessoa tem recursos para atravessar a dúvida.",["responsabilidade excessiva","exigência (“preciso”)"],["Você assume o peso todo do sofrimento do outro.","Uma regra que não deixa espaço para os seus limites."]),
+ turns:[{c:"Alguém que você ama, muito ansioso, pergunta pela quinta vez se tem certeza de que está tudo bem entre vocês.",q:"Pessoa que você ama",say:"Você tem certeza de que está tudo bem entre a gente? Tem certeza mesmo?",o:[
+ O("Responder de novo, com paciência infinita.","p",[25,55,20],"Alivia na hora, mas pesquisas sobre acomodação familiar associam o excesso de resposta a sintomas mais fortes, embora não provem causa.","A pessoa se acalma por uns minutos. A pergunta volta."),
+ O("Já respondi mil vezes!","a",[25,15,40],"A irritação é compreensível, mas a pessoa se sente culpada e o ciclo continua.","A pessoa se encolhe: “Desculpa. Mas e se...”"),
+ O("Vejo que a dúvida está forte e entendo que é difícil. Eu já respondi isso, e confio que você consegue atravessar este momento. Estou do seu lado. Quer respirar um pouco juntos?","s",[80,80,80],"Valida o sofrimento, não repete o alívio e oferece presença.","A pessoa respira fundo: “Tá bom. Vamos respirar.”"),
+ O("Mudar de assunto de repente.","e",[30,30,40],"Evita a cena, mas a pessoa pode se sentir ignorada.","“Você nem me ouviu.” O desconforto fica no ar.")]}]},
+{id:"grito",m:3,h:"limite",t:"O grito no auge do sofrimento",dica:"Limite bom fala do comportamento, diz o que você vai fazer e anuncia a volta.",
+ pens:P("Se eu me afastar, vou abandonar a pessoa.","Eu tenho que aguentar, ela está sofrendo.","Posso me afastar com hora de volta. Isso protege nós dois.",["catastrofização","exigência (“tenho que”)"],["Você imagina o pior sobre afastar-se por um tempo.","Uma regra que apaga o seu limite."]),
+ turns:[{c:"Alguém que você ama, no auge do sofrimento, grita com você.",q:"Pessoa que você ama",say:"Você não entende nada! Ninguém me entende!",o:[
+ O("Gritar de volta.","a",[15,10,35],"Dois sistemas de ameaça acionados ao mesmo tempo raramente terminam bem.","As vozes sobem e nenhum dos dois escuta mais."),
+ O("Aguentar calado, sem dizer nada.","p",[10,40,5],"Você absorve a conta sozinho, e o padrão se repete.","O grito termina, e você fica com o peso."),
+ O("Eu quero ouvir você e não consigo quando há gritos. Vou sair do cômodo por 20 minutos e volto.","s",[80,75,85],"O limite fala do comportamento, não do valor da pessoa, e traz uma hora de volta.","A pessoa respira: “Tá. Eu espero.”"),
+ O("Você é descontrolado, precisa se tratar.","a",[20,5,40],"Rótulos atacam a pessoa em vez do comportamento e fecham a conversa.","“Então eu sou o problema.” A pessoa se fecha ou explode de novo.")]}]},
+{id:"chefe",m:4,h:"limite",t:"A conversa difícil",dica:"Preparar a conversa, validar sem repetir o alívio e reparar sem se punir formam a sequência mais protetora para os dois.",
+ pens:P("Hoje vai dar errado de novo.","A responsabilidade é só minha.","Posso me preparar e combinar uma pausa. Não preciso fazer tudo perfeito.",["adivinhação do futuro","responsabilidade excessiva"],["Você prevê um fracasso sem evidência.","Você carrega tudo sozinho."]),
+ turns:[
+ {c:"Você sabe que hoje terá uma conversa difícil com alguém que ama, que anda muito ansioso e costuma perguntar tudo de novo. Nas últimas vezes você sentiu irritação. Como você se prepara?",q:"Narrador",say:"Parte 1: antes de começar.",o:[
+ O("Combinar antes: “Quero muito conversar. Se eu precisar de pausa, aviso e volto.”","s",[80,80,85],"Preparar o terreno reduz o risco de a pausa soar como abandono.","A pessoa respira: “Combinado. Isso me tranquiliza.”"),
+ O("Ir sem avisar nada e aguentar o que vier.","p",[20,40,15],"Aguentar sem plano aumenta a chance de estourar mais tarde.","A conversa começa, e você já está no limite."),
+ O("Entrar na defensiva já na porta: “Se for para brigar de novo, nem começo.”","a",[20,10,35],"A defensiva antecipada cria a briga que você queria evitar.","A pessoa se encolhe antes mesmo de começar."),
+ O("Adiar a conversa para quando estiver melhor, sem data.","e",[25,25,35],"Adiar sem data deixa a ansiedade da outra pessoa e a sua crescerem.","O assunto volta no pior momento.")]},
+ {c:"A pessoa insiste, ansiosa. Você sente o cansaço e a irritação subindo.",q:"Pessoa que você ama",say:"Mas você tem certeza mesmo? E se você só estiver dizendo isso?",o:[
+ O("Tenho certeza absoluta, juro, de novo e de novo.","p",[20,50,15],"Mais reasseguramento alimenta o ciclo e esgota você.","A pessoa se acalma uns minutos. A dúvida volta."),
+ O("Chega, você está me sufocando!","a",[20,10,35],"A frase fere e a culpa da pessoa vira combustível para a dúvida.","A pessoa se retrai: “Desculpa, eu sou um peso.”"),
+ O("Sei que a dúvida pesa e que você queria uma certeza total. Eu não consigo dar isso. Estou aqui com você. Vou respirar um pouco, e a gente combina o que fazer agora.","s",[85,80,85],"Valida, nomeia o limite e oferece presença, sem entrar no ciclo.","A pessoa respira: “Ok. Vamos combinar.”"),
+ O("Pegar o celular e ficar em silêncio.","e",[15,20,25],"O silêncio deixa a pessoa sozinha justo quando a dúvida está alta.","A pessoa fica olhando para você, sem saber o que fazer.")]},
+ {c:"Sua voz subiu um pouco no fim da frase. A pessoa se encolhe.",q:"Narrador",say:"Silêncio.",o:[
+ O("Percebi que levantei a voz, e isso foi demais. Quero continuar com você, só com mais calma.","s",[85,90,75],"Reparo imediato, sem humilhação: protege a relação e o seu autorrespeito.","A pessoa levanta o olhar: “Obrigada por dizer.”"),
+ O("Foi você que insistiu.","a",[25,10,35],"Justificar-se tira o foco do reparo e esfria o que acabou de aproximar vocês.","A pessoa se fecha de novo."),
+ O("Esquece, está tudo bem, desculpa de novo.","p",[20,35,15],"Desculpa em excesso fecha o assunto sem consertar nada.","A pessoa fica sem entender o que aconteceu."),
+ O("Eu sempre estrago tudo.","x",[30,35,15],"A autopunição desloca o cuidado para você e a pessoa passa a te consolar.","A pessoa tenta te consolar, e a conversa se perde.")]}]}
+];
+var NOVAS=[
+{id:"barulho",m:0,h:"fast",t:"O lugar barulhento demais",dica:"Dizer o que você precisa, de forma concreta e sem pedir desculpa, funciona melhor do que esperar que percebam. Pedir um ajuste do ambiente é um direito, e uma alternativa pronta facilita o sim.",
+ pens:P("Se eu pedir para mudar de lugar, vão achar que estou exagerando.","Não devo dar trabalho para ninguém.","Posso dizer o que preciso em uma frase e propor uma alternativa. Cuidar do que me desorganiza também cuida do grupo.",["leitura mental","exigência (“não devo”)"],["Você supõe o que os outros pensam.","Uma regra que apaga a sua necessidade."]),
+ turns:[{c:"Um grupo escolheu um restaurante com música alta e muita gente. Depois de dez minutos, você mal acompanha a conversa e sente o corpo se esgotando.",q:"Amigo",say:"Que lugar animado, né? Vamos pedir uma rodada!",o:[
+ O("Ficar, sorrir e aguentar até acabar.","p",[20,50,10],"Você está lá, mas gastando toda a energia para suportar o ambiente. Isso cansa e pode virar ressentimento.","Ele se anima e você segue em silêncio, contando os minutos."),
+ O("Inventar que precisa ir embora e sair rápido.","e",[30,30,25],"Resolve o desconforto, mas o grupo fica sem entender, e falta o V do FAST, ser verdadeiro.","Eles mandam mensagem depois perguntando se aconteceu alguma coisa."),
+ O("Estou adorando ver vocês, e o barulho está pesado para mim. Podemos ir para uma mesa mais quieta ou do lado de fora?","s",[85,85,85],"Verdadeiro, caloroso e com um pedido concreto. Dizer o efeito em você, e não criticar o lugar, mantém o clima leve.","“Claro! Tem uma mesa na varanda, vamos lá.”"),
+ O("Quem escolheu esse lugar? É insuportável.","a",[30,10,45],"Critica a escolha em vez de pedir o que você precisa, e a pessoa passa a se defender.","Ele responde: “Nossa, achei que ia ser legal.” O clima cai.")]}]},
+{id:"reuniao",m:1,h:"dearman",t:"A opinião na reunião",dica:"Sentir nervosismo não impede de falar: dá para falar com o corpo acelerado. Uma frase curta, com a ideia e o benefício, reduz a chance de se perder. O momento perfeito raramente chega.",
+ pens:P("Se eu falar, todo mundo vai perceber o meu nervosismo e me julgar.","Só devo falar quando tiver certeza absoluta.","Posso falar com o corpo acelerado. Uma frase curta já contribui.",["leitura mental","perfeccionismo (“só devo”)"],["Você supõe o que os outros pensam e acha que o nervosismo aparece mais do que aparece.","Uma regra que exige certeza total antes de falar."]),
+ turns:[{c:"Em uma reunião, você tem uma ideia útil. O coração acelera, e você já ensaiou a frase três vezes na cabeça, sem dizê-la.",q:"Coordenação",say:"Mais alguém quer acrescentar algo antes de fecharmos?",o:[
+ O("Guardar a ideia e mandar depois por mensagem.","e",[30,35,30],"Alivia agora, mas a ideia perde o momento e reforça a crença de que falar em grupo é perigoso.","A reunião termina. A ideia chega tarde demais para entrar no plano."),
+ O("Dizer “não, nada” e olhar para baixo.","p",[10,40,15],"O corpo acalma agora, mas a ideia some e o medo ganha mais um ponto.","“Ok, então fechamos.” A reunião acaba sem a sua ideia."),
+ O("Desculpa, talvez seja bobagem, vocês já devem ter pensado nisso, mas, sei lá...","x",[40,55,30],"Pedidos de desculpa e suavizadores antes da ideia a diluem. Comece pela ideia.","“Pode falar.” Mas a ideia chega pela metade."),
+ O("Tenho uma sugestão: testar o formulário novo com cinco clientes antes do lançamento. Assim descobrimos os problemas cedo.","s",[85,80,85],"Frase curta, com a ideia e o benefício, dita mesmo com o corpo acelerado. O nervosismo costuma cair mais por falar do que por esperar.","“Boa ideia, vamos incluir. Pode cuidar disso com a gente?”")]}]},
+{id:"vago",m:1,h:"dearman",t:"O combinado vago",dica:"Pedir um combinado concreto é cuidado com a relação, não exigência. Perguntas diretas como “qual dia?” reduzem mal-entendidos para os dois lados.",
+ pens:P("Se eu perguntar o dia exato, vou parecer carente ou chato.","Se ela quisesse mesmo, teria marcado.","Perguntar o que não ficou claro é justo. Muita gente fala assim sem intenção de se esquivar.",["leitura mental","adivinhação das intenções"],["Você supõe como a pessoa vai te ver.","Você lê uma frase vaga como desinteresse, sem checar."]),
+ turns:[{c:"Uma colega diz, ao sair: “A gente se fala qualquer dia desses!”. Você gostaria de combinar, mas não sabe se é só uma forma de se despedir.",q:"Colega",say:"A gente se fala qualquer dia desses, a gente combina alguma coisa!",o:[
+ O("Responder “claro!” e esperar que ela chame.","p",[20,45,15],"Sem data, o combinado costuma morrer, e você fica interpretando sinais em vez de perguntar.","Passam semanas. Você não sabe se foi esquecimento ou desinteresse."),
+ O("Deixar para lá e concluir que ela não quer mesmo.","e",[15,25,25],"Você decide a intenção dela sem checar e fecha a porta sozinho.","Vocês se cruzam depois, e o clima está estranho."),
+ O("Você sempre diz isso e nunca marca nada.","a",[25,10,40],"A generalização vira acusação, e a pessoa se defende em vez de combinar.","“Nossa, não precisa falar assim. Só estava sendo simpática.”"),
+ O("Eu gostaria muito. Para mim é mais fácil com dia marcado: você prefere quinta ou sexta, depois do trabalho?","s",[85,85,85],"Diz o desejo, explica o que facilita para você e propõe duas opções concretas. Clareza cuida dos dois.","“Quinta é ótimo! Combinado, vou colocar na agenda.”")]}]},
+{id:"visto",m:2,h:"stop",t:"Visto e sem resposta",dica:"Entre a ansiedade e a mensagem cabe uma pausa. Uma única frase, com o que você sente e um pedido simples, protege o vínculo mais do que dez mensagens.",
+ pens:P("Se a pessoa não respondeu, é porque cansou de mim.","Ou ela me ama de verdade, ou nunca gostou de mim.","Estou com medo agora, e isso é um sentimento, não um fato. Posso esperar e perguntar com calma.",["leitura mental","tudo ou nada"],["Você supõe a intenção do outro sem evidência.","Você vê só dois extremos."]),
+ turns:[{c:"Você mandou uma mensagem para alguém importante e ela aparece como visualizada há três horas, sem resposta. O peito aperta, os pensamentos aceleram e você já abriu o teclado para escrever de novo.",q:"Narrador",say:"Visto às 20h12. Sem resposta.",o:[
+ O("Mandar várias mensagens seguidas, cada uma mais intensa que a anterior.","a",[20,10,30],"A urgência sobe e a pessoa se sente pressionada. O alívio dura pouco e a insegurança aumenta.","Quando ela vê, são doze mensagens. Responde curto: “Calma, estava ocupada.”"),
+ O("Escrever: “Já entendi, você nunca me quis por perto. Pode me bloquear.”","x",[20,10,20],"Antecipar a rejeição empurra a pessoa para longe justamente quando você mais quer perto.","A pessoa fica confusa e magoada: “Eu só estava no trabalho...”"),
+ O("Apagar a conversa e ignorar a pessoa por dias, para não sentir.","e",[15,20,30],"O silêncio punitivo machuca e não resolve o medo.","A pessoa estranha o sumiço e não entende o que aconteceu."),
+ O("Respirar, fazer algo que acalme por 20 minutos e mandar uma só mensagem: “Senti uma ansiedade com a demora. Quando puder, me responde? Quero saber se está tudo bem.”","s",[85,85,85],"Pausa (STOP), nome para o que você sente e um pedido simples. Você cuida de si sem pressionar.","Mais tarde: “Desculpa, o dia foi corrido. Está tudo bem, sim. Valeu por perguntar com calma.”")]}]},
+{id:"esquecido",m:2,h:"reparo",t:"O combinado esquecido",dica:"Esquecer acontece, e reparar é possível sem autopunição. Assumir, dizer o que muda e propor um novo horário cuida da relação. Um sistema (alarme, lista) ajuda mais do que prometer “não vou esquecer”.",
+ pens:P("Eu sempre estrago tudo, não tenho jeito.","Se eu explicar o motivo, vão achar que é desculpa.","Esqueci, e posso reparar. O que ajuda de verdade é criar um lembrete, não me punir.",["rotulagem","leitura mental"],["Você resume a pessoa que é em um erro.","Você supõe como a pessoa vai interpretar."]),
+ turns:[{c:"Você combinou de ligar para alguém na hora do almoço e só lembrou à noite, ao ver a mensagem dela. A culpa pesa.",q:"Pessoa de confiança",say:"Fiquei esperando sua ligação. Aconteceu alguma coisa?",o:[
+ O("Sou um desastre, sempre esqueço de tudo. Não sei por que você ainda me aguenta.","x",[30,30,15],"A autopunição tira o foco do reparo e faz a outra pessoa cuidar de você.","“Não é assim...” E o assunto vira você se sentindo mal."),
+ O("Esqueci de ligar e não avisei, e sinto muito. Imagino que você esperou. Posso ligar amanhã cedo? Já coloquei um alarme para não depender da memória.","s",[85,90,80],"Assume o que aconteceu, reconhece o efeito e propõe novo horário e um sistema concreto, sem se humilhar.","“Obrigada por explicar. Amanhã cedo está ótimo.”"),
+ O("Meu dia estava lotado, você sabe como é a minha rotina.","a",[25,15,40],"Contextualizar é diferente de se justificar. Dito assim, a explicação vira defesa e desvia do reparo.","“Eu sei, mas podia ter avisado.” A conversa esfria."),
+ O("Responder só “oi, depois a gente se fala” e seguir o dia.","e",[20,25,25],"Fica a impressão de que o combinado não importa, e o desconforto continua.","Ela responde só “ok”, e você sente que o clima mudou.")]}]},
+{id:"vez",m:3,h:"give",t:"A vez de falar",dica:"O impulso de interromper costuma vir do entusiasmo ou do medo de esquecer a ideia. Anotar uma palavra-chave e esperar mostra interesse (o I do GIVE) e guarda a sua ideia.",
+ pens:P("Se eu não falar agora, vou esquecer e perder a chance.","Se eu esperar, a conversa vai ficar sem graça.","Posso anotar uma palavra e esperar. A ideia costuma voltar, e ouvir também é estar junto.",["adivinhação do futuro","catastrofização"],["Você prevê que vai perder a ideia.","Você imagina o pior da espera."]),
+ turns:[{c:"Uma amiga conta algo difícil que viveu na semana. No meio da fala, você tem uma ideia que quer dizer e sente o impulso de cortar.",q:"Amiga",say:"Foi uma semana tão pesada. Quando cheguei lá, ele simplesmente me disse que...",o:[
+ O("Interromper: “Isso me lembra uma vez que eu...”","a",[25,15,45],"A fala sobre você tira o espaço dela justo quando ela se abria.","Ela cala: “Ah, tá. Depois eu conto.”"),
+ O("Olhar o celular enquanto ela fala, para não perder a ideia.","e",[20,20,30],"Desviar a atenção tira o apoio e não resolve o medo de esquecer. Anotar rápido ajuda mais.","Ela percebe e para de falar."),
+ O("Anotar uma palavra e esperar. Depois: “Que bom que você me contou. Deve ter sido muito pesado. Quer continuar? Tenho uma ideia, mas queria ouvir você primeiro.”","s",[85,90,85],"Mostra interesse, valida e guarda a sua ideia para depois.","Ela respira: “Quero, sim. Preciso falar mais.”"),
+ O("Ficar em silêncio, sem nenhum sinal de que está ouvindo.","p",[25,40,20],"Você ouve, mas ela não vê a sua presença. Um sinal simples, como acenar ou dizer “estou aqui”, ajuda.","Ela termina e pergunta: “Você está me ouvindo?”")]}]}
+];
+var MISSAO=[
+"Ao final, você terá dito não ou pedido um ajuste usando validação, limite em uma frase e alternativa.",
+"Ao final, você terá feito pedidos claros, concretos e curtos, mesmo com o corpo acelerado.",
+"Ao final, você terá usado pausa com hora de volta, mensagem de uma frase e reparo sem autopunição.",
+"Ao final, você terá mostrado presença com validação e limite, sem repetir o alívio e sem se anular.",
+"Ao final, você terá combinado preparo, pausa e reparo em uma só conversa."
+];
+SC=SC.map(function(c,i){return {c:c,i:i}}).concat(NOVAS.map(function(c,i){return {c:c,i:100+i}})).sort(function(a,b){return a.c.m-b.c.m||a.i-b.i}).map(function(x){return x.c});
+var NIVEIS=[0,30,70,110,150];
+var NOMES=["Semente","Broto","Raiz firme","Copa","Floresta"];
+var CONQ=[
+{id:"primeiro",n:"Primeiro ensaio",d:"Concluiu a primeira cena."},
+{id:"tres",n:"Sequência de 3",d:"Três boas escolhas seguidas, de primeira."},
+{id:"voz",n:"Voz calma",d:"Escolheu o tom calmo e firme em 5 situações."},
+{id:"pensa",n:"Pensamento equilibrado",d:"Escolheu o pensamento equilibrado em 5 cenas."},
+{id:"queda",n:"Desconforto em queda",d:"O termômetro caiu 3 pontos ou mais depois de um ensaio."},
+{id:"pausa",n:"Pausa honesta",d:"Três estrelas na cena em que a conversa esquenta."},
+{id:"desculpa",n:"Uma desculpa basta",d:"Escolheu a resposta equilibrada na visita, de primeira."},
+{id:"reparo",n:"Reparo corajoso",d:"Três estrelas na cena de reparo."},
+{id:"melhora",n:"Ensaio que melhora",d:"Melhorou a pontuação ao ensaiar de novo."},
+{id:"tarefa",n:"Tarefa de casa",d:"Registrou um compromisso de tarefa de casa."},
+{id:"fase",n:"Sessão perfeita",d:"Três estrelas em todas as partes de uma sessão."},
+{id:"plano",n:"Plano COM-B",d:"Registrou uma tarefa com capacidade, oportunidade, motivação e um Se, então."},
+{id:"floresta",n:"Floresta",d:"Chegou ao nível Floresta."}
+];
+var TOTAL_TURNS=SC.reduce(function(a,s){return a+s.turns.length},0);
+
+/* ---------- Estado ---------- */
+var S,T;
+function novoT(extra){T={stage:"dizer",oi:-1,ti:-1,hint:false,modelo:false,res:null,pk:-1,sudsA:5};if(extra)for(var k in extra)T[k]=extra[k]}
+function novo(){
+ S={view:"intro",pts:0,streak:0,maxStreak:0,hints:3,scene:0,turn:0,faseAtual:0,order:[0,1,2,3,4],pre:[5,5,5,5],done:{},best:{},rawBest:{},first:{},tries:{},badges:{},opened:{},calm:{},pensOk:{},suds:{},aula:{},tarefas:{},melhorou:false};
+ novoT();
+}
+novo();
+function lvl(p){var l=0;NIVEIS.forEach(function(n,i){if(p>=n)l=i});return l}
+function key(s,t){return s+"-"+t}
+function sceneDone(i){return !!S.done[i]}
+function faseScenes(f){return SC.map(function(c,i){return c.m===f?i:-1}).filter(function(i){return i>=0})}
+function faseDone(f){return faseScenes(f).every(sceneDone)}
+function faseOpen(f){var p=S.order.indexOf(f);return p===0||faseDone(S.order[p-1])}
+function totalStars(){var n=0;for(var k in S.best)n+=S.best[k];return n}
+function sceneStars(i){var n=0;SC[i].turns.forEach(function(_,t){n+=S.best[key(i,t)]||0});return n}
+function toast(m,cls){var d=document.createElement("div");d.className="toast "+(cls||"");d.textContent=m;$("#toasts").appendChild(d);setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},4200)}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function stepper(n){var nm=["1 Pensar","2 Dizer","3 Jeito"];return '<ol class="steps" aria-label="Passo '+n+' de 3">'+nm.map(function(x,i){return '<li class="'+(i+1===n?"on":(i+1<n?"ok":""))+'"'+(i+1===n?' aria-current="step"':'')+'>'+x+'</li>'}).join('')+'</ol>'}
+function media(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:0}
+function f1(x){return (Math.round(x*10)/10).toString().replace(".",",")}
+
+/* ---------- Abas ---------- */
+function aba(n){
+ if(["treino","oficina","relaxar","registro"].indexOf(n)<0)n="treino";
+ $$("[data-tab]").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===n)});
+ $$(".painel").forEach(function(p){p.hidden=(p.id!=="p-"+n)});
+ try{history.replaceState(null,"","#"+n)}catch(e){}
+}
+$$("[data-tab]").forEach(function(b){b.addEventListener("click",function(){aba(b.dataset.tab)})});
+
+/* ---------- Planta, HUD ---------- */
+function planta(n){
+ var topo=48-n*7;
+ var h='<svg viewBox="0 0 60 60" width="56" height="56" aria-hidden="true"><path d="M30 56 V'+topo+'" stroke="#5E7D73" stroke-width="3" fill="none" stroke-linecap="round"/>';
+ for(var i=0;i<n;i++){var y=48-i*7,sd=i%2?1:-1,cx=30+sd*8;h+='<ellipse cx="'+cx+'" cy="'+y+'" rx="7" ry="3.5" transform="rotate('+(sd*-25)+' '+cx+' '+y+')" fill="'+(i%2?"#5E7D73":"#E9A39C")+'"/>'}
+ if(n>=5)h+='<circle cx="30" cy="'+(topo-4)+'" r="4.5" fill="#D96C63"/>';
+ return h+'<path d="M16 57 H44" stroke="#8a8f94" stroke-width="2" stroke-linecap="round"/></svg>';
+}
+function hud(){
+ var l=lvl(S.pts),prox=NIVEIS[l+1],base=NIVEIS[l],pct=prox?Math.round((S.pts-base)/(prox-base)*100):100;
+ $("#hud").innerHTML='<div class="hud"><div>'+planta(l+1)+'</div><div class="nv"><b>Nível '+(l+1)+' · '+NOMES[l]+'</b><div class="barra" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso do nível"><div style="width:'+pct+'%"></div></div><small>'+(prox?(prox-S.pts)+' pontos para o próximo nível':'Nível máximo')+'</small></div>'+
+ '<div class="stats"><div class="hs"><b>'+S.pts+'</b><small>Pontos</small></div><div class="hs"><b>'+S.streak+'</b><small>Sequência</small></div><div class="hs"><b>'+S.hints+'</b><small>Modelos</small></div></div></div>';
+}
+
+/* ---------- Conquistas ---------- */
+function bestOf(id,t){var i=SC.findIndex(function(c){return c.id===id});return S.best[key(i,t||0)]||0}
+function verificar(){
+ var novas=[];
+ function dar(id){if(!S.badges[id]){S.badges[id]=1;novas.push(id)}}
+ if(Object.keys(S.done).length>=1)dar("primeiro");
+ if(S.maxStreak>=3)dar("tres");
+ if(Object.keys(S.calm).length>=5)dar("voz");
+ if(Object.keys(S.pensOk).length>=5)dar("pensa");
+ for(var i in S.suds){if(S.suds[i].a-S.suds[i].d>=3)dar("queda")}
+ if(bestOf("esquentou")===3)dar("pausa");
+ var vi=SC.findIndex(function(c){return c.id==="visita"}),fv=S.first[key(vi,0)];
+ if(fv&&fv.e==="s")dar("desculpa");
+ if(bestOf("reparo")===3)dar("reparo");
+ if(S.melhorou)dar("melhora");
+ if(Object.keys(S.tarefas).length)dar("tarefa");
+ FASES.forEach(function(_,f){if(faseScenes(f).every(function(i){return SC[i].turns.every(function(_,t){return S.best[key(i,t)]===3})}))dar("fase")});
+ if(Object.keys(S.tarefas).some(function(f){var t=S.tarefas[f];return t.cb&&t.acao}))dar("plano");
+ if(lvl(S.pts)>=4)dar("floresta");
+ novas.forEach(function(id){var c=CONQ.filter(function(x){return x.id===id})[0];toast("Conquista: "+c.n,"n")});
+ registro();
+}
+
+/* ---------- Telas ---------- */
+function jogo(){
+ hud();
+ var v=S.view;
+ if(v==="intro")return intro();
+ if(v==="aval")return aval();
+ if(v==="mapa")return mapa();
+ if(v==="aula")return aula();
+ if(v==="fecha")return fecha();
+ if(v==="final")return final();
+ play();
+}
+function intro(){
+ $("#jogo").innerHTML='<div class="cena"><div class="rot">Bem-vindo</div><h2>Comece a sua jornada de treino</h2>'+
+ '<p>Você vai passar por 5 sessões e '+SC.length+' cenas do dia a dia. Cada sessão tem o mesmo caminho de um treino de habilidades sociais:</p>'+
+ '<div class="chips"><span>1 Avaliar</span><span>2 Aula</span><span>3 Modelo</span><span>4 Ensaiar</span><span>5 Devolutiva</span><span>6 Tarefa e plano COM-B</span></div>'+
+ '<p>Em cada ensaio, você escolhe <b>o que pensar</b>, <b>o que dizer</b> e <b>como dizer</b>, e vê como a outra pessoa reage. Três medidores mostram o efeito da resposta: Objetivo (consegui o que precisava?), Relação (a relação saiu cuidada?) e Autorrespeito (eu me respeitei?).</p>'+
+ '<p>Pontos e sequência fazem a sua planta crescer. Ensaiar de novo só pontua se você melhorar, porque treino é repetição com ajuste.</p>'+
+ '<div class="acoes"><button class="btn" id="comeca">Começar Jornada</button></div></div>';
+ $("#comeca").addEventListener("click",function(){S.view="aval";jogo()});
+}
+function aval(){
+ var h='<div class="cena"><div class="rot">Etapa 1 · Avaliação inicial</div><h2>Onde está o seu ponto de partida?</h2><p>Para cada área, diga o quanto custa fazer isso hoje, de 0 (fácil) a 10 (muito difícil). As sessões serão ordenadas do que custa menos para o que custa mais, porque o treino é gradual. Não é um teste nem um diagnóstico.</p>';
+ var exs=["Dizer não e defender os seus direitos","Fazer pedidos e dizer o que incomoda","Manter o controle quando a emoção sobe","Apoiar quem sofre sem se anular"];
+ exs.forEach(function(t,i){h+='<div class="term"><label for="av'+i+'">'+t+': <b id="avv'+i+'">'+S.pre[i]+'</b>/10</label><input id="av'+i+'" type="range" min="0" max="10" value="'+S.pre[i]+'"></div>'});
+ h+='<div class="acoes"><button class="btn" id="montar">Montar a minha ordem de treino</button></div></div>';
+ $("#jogo").innerHTML=h;
+ exs.forEach(function(_,i){$("#av"+i).addEventListener("input",function(){$("#avv"+i).textContent=this.value;S.pre[i]=+this.value})});
+ $("#montar").addEventListener("click",function(){
+  var ids=[0,1,2,3].sort(function(a,b){return S.pre[a]-S.pre[b]||a-b});
+  S.order=ids.concat([4]);S.view="mapa";jogo();
+ });
+}
+function mapa(){
+ var h='<div class="mapa">';
+ S.order.forEach(function(f,p){
+  var ab=faseOpen(f),fe=faseDone(f),ids=faseScenes(f),est=0,mx=0;
+  ids.forEach(function(s){est+=sceneStars(s);mx+=SC[s].turns.length*3});
+  h+='<button class="fase'+(fe?" feita":"")+(ab&&!fe?" atual":"")+'" data-f="'+f+'"'+(ab?"":" disabled")+'><b>Sessão '+(p+1)+(fe?" · concluída":(ab?"":" · bloqueada"))+'</b>'+FASES[f].n+'<small>'+FASES[f].c+(f<4?" · custa "+S.pre[f]+"/10":"")+'</small><span class="est">'+est+' de '+mx+' estrelas</span></button>';
+ });
+ h+='</div>';
+ var feitas=Object.keys(S.done).length;
+ h+='<div class="prog"><span>Cenário '+Math.min(feitas+1,SC.length)+'/'+SC.length+'</span><div class="barra" role="progressbar" aria-valuenow="'+Math.round(feitas/SC.length*100)+'" aria-valuemin="0" aria-valuemax="100"><div style="width:'+Math.round(feitas/SC.length*100)+'%"></div></div></div>';
+ h+='<div class="cena"><div class="rot">Mapa do treino</div><h2>Escolha a sessão</h2><p>Termine uma sessão para abrir a próxima. Você pode refazer qualquer cena para melhorar suas estrelas.</p><div class="acoes">';
+ if(feitas===SC.length)h+='<button class="btn" id="vfinal">Ver resultado final</button>';
+ else h+='<button class="btn" id="continuar">Continuar a sessão</button>';
+ h+='<button class="btn sec" id="refaz">Refazer a avaliação inicial</button></div></div>';
+ $("#jogo").innerHTML=h;
+ function entrar(f){S.faseAtual=f;if(!S.aula[f]){S.view="aula";jogo()}else{var ids=faseScenes(f);var s=ids.find(function(x){return !sceneDone(x)});ir(s===undefined?ids[0]:s)}}
+ $$(".fase").forEach(function(b){b.addEventListener("click",function(){entrar(+b.dataset.f)})});
+ var c=$("#continuar");if(c)c.addEventListener("click",function(){var f=S.order.find(function(x){return faseOpen(x)&&!faseDone(x)});entrar(f)});
+ var v=$("#vfinal");if(v)v.addEventListener("click",function(){S.view="final";jogo()});
+ $("#refaz").addEventListener("click",function(){S.view="aval";jogo()});
+}
+function modeloHTML(f){
+ var m=FASES[f].mod,h='<div class="modelo"><p><b>Modelo:</b> '+m.sit+'</p>';
+ m.l.forEach(function(x){var eu=x[0].indexOf("Você")===0;h+='<div class="bolha"><div class="av'+(eu?" eu":"")+'">'+x[0].charAt(0)+'</div><div class="fala'+(eu?" eu":"")+'"><small>'+x[0]+'</small>'+x[1]+(x[2]?'<span class="an">'+x[2]+'</span>':'')+'</div></div>'});
+ h+='<p style="font-size:.92rem;margin:4px 0"><b>Voz, olhar e postura:</b> '+m.nv+'<br><b>'+m.pe.split(":")[0]+':</b>'+m.pe.split(":").slice(1).join(":")+'</p></div>';
+ return h;
+}
+function aula(){
+ var f=S.faseAtual,F=FASES[f];
+ var h='<div class="cena"><div class="rot">Sessão '+(S.order.indexOf(f)+1)+' · Etapas 2 e 3 · Aula e modelo</div><h2>'+F.n+'</h2><span class="tag">'+F.c+'</span><p style="margin-top:10px">'+F.def+'</p><div class="missao"><b>Missão da sessão.</b> '+MISSAO[f]+'</div>';
+ h+='<h3>O que observar no seu desempenho</h3><div class="chips"><span>O que digo (verbal)</span><span>Voz: tom e ritmo</span><span>Olhar e postura</span><span>Pensamento</span><span>Corpo: respiração e tensão</span></div>';
+ h+='<h3>Como saber se foi competente</h3><div class="crit"><div><b>Objetivo</b>Atingi o que a situação pedia.</div><div><b>Relação</b>A relação saiu cuidada.</div><div><b>Autorrespeito</b>Respeitei os meus direitos e os do outro.</div></div>';
+ h+='<h3>Veja o modelo</h3>'+modeloHTML(f);
+ h+='<h3>Escolha por onde começar</h3><div class="degraus" id="cenas">'+faseScenes(f).map(function(x){return '<button data-s="'+x+'"><small>'+sceneStars(x)+' de '+SC[x].turns.length*3+' estrelas'+(sceneDone(x)?' · feita':'')+'</small>'+SC[x].t+'</button>'}).join('')+'</div>';
+ h+='<div class="acoes"><button class="btn" id="ensaio">Começar pela primeira</button><button class="btn sec" id="vm">Voltar ao mapa</button></div></div>';
+ $("#jogo").innerHTML=h;
+ $("#ensaio").addEventListener("click",function(){S.aula[f]=1;var ids=faseScenes(f);ir(ids.find(function(x){return !sceneDone(x)})!==undefined?ids.find(function(x){return !sceneDone(x)}):ids[0])});
+ $("#vm").addEventListener("click",function(){S.view="mapa";jogo()});
+ $$("#cenas button").forEach(function(b){b.addEventListener("click",function(){S.aula[f]=1;ir(+b.dataset.s)})});
+}
+function ir(s){S.scene=s;S.turn=0;S.faseAtual=SC[s].m;S.view="play";novoT({stage:"pens"});jogo()}
+function play(){
+ var sc=SC[S.scene],tu=sc.turns[S.turn];
+ var h='<div class="cena"><div class="rot">Sessão '+(S.order.indexOf(sc.m)+1)+' · '+FASES[sc.m].c+' · cena '+(S.scene+1)+' de '+SC.length+(sc.turns.length>1?' · parte '+(S.turn+1)+' de '+sc.turns.length:'')+'</div><h2>'+sc.t+'</h2><p>'+tu.c+'</p>';
+ h+='<div class="bolha"><div class="av">'+tu.q.charAt(0)+'</div><div class="fala"><small>'+tu.q+'</small>'+tu.say+'</div></div>';
+ if(T.modelo)h+=modeloHTML(sc.m);
+ if(T.stage==="pens"){
+  h+=stepper(1);
+  h+='<div class="term"><label for="sa">Antes de falar: quanto desconforto você sentiria? <b id="sav">'+T.sudsA+'</b>/10</label><input id="sa" type="range" min="0" max="10" value="'+T.sudsA+'"></div>';
+  h+='<p><b>Que pensamento passa pela sua cabeça agora?</b></p><div class="opcoes" role="group" aria-label="Pensamentos">';
+  sc.pens.forEach(function(p,i){h+='<button data-p="'+i+'">'+p.t+'</button>'});
+  h+='</div>';
+ }else if(T.stage==="dizer"){
+  h+=stepper(2)+'<p><b>O que você diria?</b></p><div class="opcoes" role="group" aria-label="Alternativas">';
+  tu.o.forEach(function(o,i){h+='<button data-i="'+i+'">'+o.t+'</button>'});
+  h+='</div>';
+ }else if(T.stage==="tom"){
+  h+='<div class="bolha"><div class="fala eu"><small>Você</small>'+tu.o[T.oi].t+'</div><div class="av eu">V</div></div>'+stepper(3)+'<p><b>Como você diz isso?</b></p><div class="tons">';
+  TONS.forEach(function(t,i){h+='<button data-t="'+i+'">'+t.n+'<small>'+t.d+'</small></button>'});
+  h+='</div>';
+ }else{
+  h+=resultadoHTML(sc,tu);
+ }
+ if(T.stage!=="result"){
+  h+='<div class="acoes"><button class="btn sec" id="mod"'+((T.modelo||S.hints<1)?" disabled":"")+'>Ver o modelo ('+S.hints+')</button><button class="btn sec" id="mapav">Voltar ao mapa</button></div>';
+ }
+ h+='</div>';
+ $("#jogo").innerHTML=h;
+ var sa=$("#sa");if(sa)sa.addEventListener("input",function(){$("#sav").textContent=this.value;T.sudsA=+this.value});
+ $$(".opcoes button[data-p]").forEach(function(b){b.addEventListener("click",function(){T.pk=+b.dataset.p;T.sudsA=+$("#sa").value;T.stage="dizer";jogo()})});
+ $$(".opcoes button[data-i]").forEach(function(b){b.addEventListener("click",function(){T.oi=+b.dataset.i;T.stage="tom";jogo()})});
+ $$(".tons button").forEach(function(b){b.addEventListener("click",function(){T.ti=+b.dataset.t;resolver()})});
+ var md=$("#mod");if(md)md.addEventListener("click",function(){S.hints--;T.modelo=true;T.hint=true;hud();jogo()});
+ var mv=$("#mapav");if(mv)mv.addEventListener("click",function(){S.view="mapa";jogo()});
+ if(T.stage==="result"){
+  requestAnimationFrame(function(){requestAnimationFrame(function(){$$(".barra div[data-w]").forEach(function(x){x.style.width=x.dataset.w+"%"})})});
+  $("#de-novo").addEventListener("click",function(){novoT({stage:S.turn===0?"dizer":"dizer",pk:T.pk,sudsA:T.sudsA,modelo:T.modelo});jogo()});
+  $("#prox").addEventListener("click",avancar);
+  $("#alt").addEventListener("toggle",function(){if(this.open){S.opened[S.scene]=1;verificar()}});
+  var sd=$("#sd");if(sd)sd.addEventListener("input",function(){var v=+this.value;$("#sdv").textContent=v;S.suds[S.scene]={a:T.sudsA,d:v};$("#sdn").textContent=sudsTexto(T.sudsA,v);verificar()});
+ }
+}
+function sudsTexto(a,d){return d<a?"O desconforto caiu "+(a-d)+" ponto(s) depois do ensaio. A repetição está funcionando.":(d===a?"Igual por enquanto. Ensaiar de novo costuma ajudar.":"Subiu um pouco. Isso acontece. Ensaie de novo com uma versão menor da frase.")}
+function resultadoHTML(sc,tu){
+ var r=T.res,o=r.o,h="";
+ h+='<div class="bolha"><div class="fala eu"><small>Você · '+r.tn.n.toLowerCase()+'</small>'+o.t+'</div><div class="av eu">V</div></div>';
+ h+='<div class="bolha"><div class="av">'+tu.q.charAt(0)+'</div><div class="fala"><small>'+tu.q+'</small>'+o.r+'</div></div>';
+ h+='<div class="res"><div class="rot">Etapa 5 · Devolutiva e reforço</div><p><span class="tag '+(o.e==="s"?"":"p")+'">'+ES[o.e]+'</span> <span class="est" aria-label="'+r.st+' de 3 estrelas">'+"★".repeat(r.st)+"☆".repeat(3-r.st)+'</span> <span class="ganho">+'+r.gain+' pontos</span>'+(r.streakB?' <span class="tag">Sequência +2</span>':'')+(r.melhora?' <span class="tag">Melhorou</span>':'')+'</p>';
+ h+='<h3>Componentes do seu desempenho</h3><div class="comp">';
+ if(r.pens){h+='<b class="'+(r.pens.k==="b"?"ok":"nao")+'">'+(r.pens.k==="b"?"✓":"✗")+'</b><span><b>Pensamento:</b> '+(r.pens.k==="b"?"equilibrado.":"tem um padrão de "+r.pens.l+". "+r.pens.x+" Pergunte: que evidências eu tenho? Que outra explicação existe?")+'</span>'}
+ h+='<b class="'+(o.e==="s"?"ok":"nao")+'">'+(o.e==="s"?"✓":"✗")+'</b><span><b>O que disse (verbal):</b> '+VERB[o.e]+'</span>';
+ h+='<b class="'+(r.tn.ok?"ok":"nao")+'">'+(r.tn.ok?"✓":"✗")+'</b><span><b>Voz, olhar e postura:</b> '+r.tn.r+'</span></div>';
+ h+='<h3>Critérios de competência social</h3>';
+ var rot=[["Objetivo","c-o"],["Relação","c-r"],["Autorrespeito","c-a"]];
+ rot.forEach(function(x,i){var v=r.v[i];h+='<div class="med"><span>'+x[0]+'</span><div class="barra"><div class="'+x[1]+'" data-w="'+v+'"></div></div><b>'+v+' · '+(v>=70?"alto":v>=40?"médio":"baixo")+'</b></div>'});
+ var pos=[];if(r.tn.ok)pos.push("Você usou voz firme, ritmo tranquilo e olhar na pessoa, e isso ajuda a mensagem a ser ouvida.");if(r.pens&&r.pens.k==="b")pos.push("Você começou com um pensamento que ajuda em vez de atrapalhar.");if(o.e==="s")pos.push("Sua frase foi clara e respeitosa.");if(!pos.length)pos.push("Você ensaiou em vez de evitar, e isso já é treino.");
+ var aj=[o.f];if(!r.tn.ok)aj.push(r.tn.f);
+ h+='<div class="sand"><p><b>O que funcionou.</b> '+pos.join(" ")+'</p><p><b>Para ajustar.</b> '+aj.join(" ")+'</p><p><b>Para ensaiar de novo.</b> '+(r.st===3?"Ensaiar outra variação ajuda a generalizar para a vida real.":"Tente de novo trocando um componente por vez: o pensamento, a frase ou o jeito de dizer.")+'</p></div>';
+ if(o.e!=="s"){var b=tu.o.filter(function(x){return x.e==="s"})[0];h+='<p><b>Resposta equilibrada:</b> <em>'+b.t+'</em></p>'}
+ h+='<div class="dica"><b>Dica de aprendizado.</b> '+sc.dica+'</div><p><span class="tag">'+HAB[sc.h].n+'</span> '+HAB[sc.h].d+'</p>';
+ if(S.turn===0){var sd=(S.suds[S.scene]||{a:T.sudsA,d:T.sudsA}).d;h+='<div class="term"><label for="sd">Termômetro depois do ensaio: <b id="sdv">'+sd+'</b>/10 (antes: '+T.sudsA+')</label><input id="sd" type="range" min="0" max="10" value="'+sd+'"></div><p id="sdn" aria-live="polite">'+sudsTexto(T.sudsA,sd)+'</p>'}
+ h+='<details class="alt" id="alt"><summary>Revisar explicação de todas as alternativas</summary>';
+ tu.o.forEach(function(x){var s=x.v.filter(function(n){return n>=70}).length;h+='<div class="it"><span class="tag '+(x.e==="s"?"":"p")+'">'+ES[x.e]+'</span> <span class="est">'+"★".repeat(s)+"☆".repeat(3-s)+'</span><br><em>'+x.t+'</em><br>'+x.f+'</div>'});
+ h+='</details>';
+ var ult=S.turn===sc.turns.length-1,fimF=ult&&faseScenes(sc.m).every(function(i){return i===S.scene||sceneDone(i)});
+ var rotulo=!ult?"Próxima parte":(fimF?"Fechar a sessão":"Próxima cena");
+ h+='<div class="acoes"><button class="btn sec" id="de-novo">Ensaiar de novo</button><button class="btn" id="prox">'+rotulo+'</button></div></div>';
+ return h;
+}
+function resolver(){
+ var sc=SC[S.scene],tu=sc.turns[S.turn],k=key(S.scene,S.turn),o=tu.o[T.oi],tn=TONS[T.ti];
+ var pens=(S.turn===0&&T.pk>=0)?sc.pens[T.pk]:null;
+ var pm=pens?(pens.k==="b"?[3,3,5]:[-3,-3,-5]):[0,0,0];
+ var v=o.v.map(function(x,i){return Math.max(0,Math.min(100,x+tn.m[i]+pm[i]))});
+ var st=v.filter(function(x){return x>=70}).length;
+ var tries=S.tries[k]||0,streakB=0;
+ var base=Math.round((v[0]+v[1]+v[2])/30),bonus=st===3?2:0;
+ if(tries===0){
+  if(st>=2){S.streak++;S.maxStreak=Math.max(S.maxStreak,S.streak);if(S.streak>=3)streakB=2}else S.streak=0;
+  S.first[k]={e:o.e,v:v,s:S.scene,ti:T.ti,pk:pens?pens.k:null};
+  if(T.ti===0)S.calm[k]=1;
+  if(pens&&pens.k==="b")S.pensOk[k]=1;
+ }
+ var raw=Math.max(0,base+bonus+streakB-(T.hint?2:0)),melhor=S.rawBest[k]||0;
+ var gain=Math.max(0,raw-melhor),melhora=tries>0&&gain>0;
+ if(melhora)S.melhorou=true;
+ S.rawBest[k]=Math.max(melhor,raw);
+ var antes=lvl(S.pts);
+ S.pts+=gain;S.tries[k]=tries+1;
+ if(!(S.best[k]>=st))S.best[k]=st;
+ if(S.turn===0){S.suds[S.scene]=S.suds[S.scene]||{a:T.sudsA,d:T.sudsA};S.suds[S.scene].a=T.sudsA}
+ T.res={o:o,tn:tn,v:v,st:st,gain:gain,streakB:streakB,melhora:melhora,pens:pens};T.stage="result";
+ var dep=lvl(S.pts);
+ jogo();
+ if(dep>antes)toast("Sua planta cresceu: nível "+(dep+1)+", "+NOMES[dep]);
+ verificar();
+}
+function avancar(){
+ var sc=SC[S.scene];
+ if(S.turn<sc.turns.length-1){S.turn++;novoT({stage:"dizer"});jogo();return}
+ S.done[S.scene]=true;verificar();
+ var prox=faseScenes(sc.m).find(function(i){return !sceneDone(i)});
+ if(prox!==undefined){ir(prox);return}
+ S.faseAtual=sc.m;S.view="fecha";jogo();
+}
+function fecha(){
+ var f=S.faseAtual,F=FASES[f],ids=faseScenes(f),est=0,mx=0,sa=[],sd=[];
+ ids.forEach(function(s){est+=sceneStars(s);mx+=SC[s].turns.length*3;if(S.suds[s]){sa.push(S.suds[s].a);sd.push(S.suds[s].d)}});
+ var tf=S.tarefas[f]||{deg:-1,quando:""};
+ var h='<div class="cena"><div class="rot">Etapa 6 · Fechamento da sessão</div><h2>Sessão concluída: '+F.n+'</h2>';
+ h+='<div class="grid"><div class="gi"><b>'+est+'/'+mx+'</b>Estrelas</div><div class="gi"><b>'+(sa.length?f1(media(sa))+' → '+f1(media(sd)):'sem dados')+'</b>Desconforto médio, antes e depois</div></div>';
+ h+='<div class="sand"><p><b>Reforço.</b> Você ensaiou uma habilidade de cada vez, com pensamento, frase e jeito de dizer. É assim que a prática vira repertório.</p></div>';
+ h+='<h3>Tarefa de casa graduada</h3><p>Treino só vira habilidade quando sai do jogo. Escolha um degrau que pareça possível, de preferência de baixo risco, e combine quando vai fazer.</p><div class="degraus" id="deg">';
+ F.tar.forEach(function(t,i){h+='<button data-d="'+i+'" aria-pressed="'+(tf.deg===i)+'"><small>'+t[0]+'</small>'+t[1]+'</button>'});
+ h+='</div>';
+ var cb=tf.cb||[5,5,5],cq=[["Capacidade","Eu sei o que dizer e como dizer?"],["Oportunidade","Tenho um momento, um lugar e a pessoa por perto?"],["Motivação","Isso importa para mim e eu quero tentar?"]];
+ h+='<div class="cb"><h3 style="margin-top:0">Plano COM-B para a vida real</h3><p>Três perguntas mostram o que falta para a tarefa acontecer. Responda de 0 (nada) a 10 (muito).</p>';
+ cq.forEach(function(q,i){h+='<div class="term"><label for="cb'+i+'"><b>'+q[0]+'</b>: '+q[1]+' <b id="cbv'+i+'">'+cb[i]+'</b>/10</label><input id="cb'+i+'" type="range" min="0" max="10" value="'+cb[i]+'"></div>'});
+ h+='<div class="dica" id="cbtip" aria-live="polite"></div>';
+ h+='<div class="campo"><label for="qd">Se <small>(quando e onde, não fica salvo)</small></label><input class="tx" id="qd" type="text" value="'+esc(tf.quando)+'" placeholder="Ex.: a colega chamar para o café de quinta"></div>';
+ h+='<div class="campo"><label for="ac">Então eu <small>(a frase ou o passo, em poucas palavras)</small></label><input class="tx" id="ac" type="text" value="'+esc(tf.acao||"")+'" placeholder="Ex.: digo: hoje não consigo, que tal sexta?"></div></div>';
+ h+='<div class="acoes"><button class="btn" id="reg">Registrar compromisso</button><button class="btn sec" id="cpt">Copiar tarefa</button><span id="okt" aria-live="polite"></span></div>';
+ h+='<p style="font-size:.9rem">Antes de ensaiar na vida real, vale respirar: <a href="#relaxar" id="irRel">abrir o relaxamento</a>.</p>';
+ var tudo=SC.every(function(_,i){return sceneDone(i)});
+ h+='<div class="acoes"><button class="btn" id="seg">'+(tudo?"Ver resultado final":"Voltar ao mapa")+'</button></div></div>';
+ $("#jogo").innerHTML=h;
+ var deg=tf.deg;
+ $$("#deg button").forEach(function(b){b.addEventListener("click",function(){deg=+b.dataset.d;$$("#deg button").forEach(function(x){x.setAttribute("aria-pressed",x===b)})})});
+ function cbVals(){return [0,1,2].map(function(i){return +$("#cb"+i).value})}
+ function cbTip(){var v=cbVals(),m=v.indexOf(Math.min.apply(null,v)),t=["Capacidade: volte ao modelo e diga a frase em voz alta duas vezes. Se ajudar, deixe a frase escrita no celular.","Oportunidade: escolha o momento e o lugar com antecedência e crie um lembrete. O Se, então tira a decisão da hora H.","Motivação: ligue a tarefa a algo que você valoriza, como o vínculo, o descanso ou o respeito, e comece pelo degrau menor."];$("#cbtip").innerHTML="<b>O ponto mais baixo é "+["Capacidade","Oportunidade","Motivação"][m]+".</b> "+t[m]}
+ [0,1,2].forEach(function(i){$("#cb"+i).addEventListener("input",function(){$("#cbv"+i).textContent=this.value;cbTip()})});cbTip();
+ $("#reg").addEventListener("click",function(){if(deg<0){$("#okt").textContent="Escolha um degrau";return}S.tarefas[f]={deg:deg,quando:$("#qd").value.trim(),acao:$("#ac").value.trim(),cb:cbVals()};$("#okt").textContent="Compromisso registrado";verificar()});
+ $("#cpt").addEventListener("click",function(){if(deg<0){$("#okt").textContent="Escolha um degrau";return}copiar("Tarefa de casa ("+F.n+"): "+F.tar[deg][1]+($("#qd").value.trim()||$("#ac").value.trim()?" Se "+$("#qd").value.trim()+", então eu "+$("#ac").value.trim()+".":"")+" COM-B (0 a 10): capacidade "+cbVals()[0]+", oportunidade "+cbVals()[1]+", motivação "+cbVals()[2]+". Medir o desconforto de 0 a 10 antes e depois, e anotar o que aconteceu.",$("#okt"))});
+ $("#irRel").addEventListener("click",function(e){e.preventDefault();aba("relaxar")});
+ $("#seg").addEventListener("click",function(){S.view=tudo?"final":"mapa";jogo()});
+}
+function final(){
+ var l=lvl(S.pts),ks=Object.keys(S.first),med=[0,0,0],cont={p:0,a:0,s:0,e:0,x:0},comp={pk:0,np:0,vs:0,vn:0,ct:0,cn:0};
+ ks.forEach(function(k){var x=S.first[k];x.v.forEach(function(y,i){med[i]+=y});cont[x.e]++;if(x.pk){comp.np++;if(x.pk==="b")comp.pk++}comp.vn++;if(x.e==="s")comp.vs++;comp.cn++;if(x.ti===0)comp.ct++});
+ var n=ks.length||1;med=med.map(function(x){return Math.round(x/n)});
+ var nomeMed=["Objetivo","Relação","Autorrespeito"],melhor=med.indexOf(Math.max.apply(null,med)),pior=med.indexOf(Math.min.apply(null,med));
+ var dom="s",mx=-1;["p","a","e","x","s"].forEach(function(e){if(cont[e]>mx){mx=cont[e];dom=e}});
+ var nota={
+  s:"Nas escolhas de primeira, a maior parte ficou equilibrada. Teste uma frase na vida real, em uma situação de baixo risco, e meça o desconforto antes e depois.",
+  p:"Nas escolhas de primeira, você tendeu a ceder. É um padrão aprendido como proteção, e dá para treinar o “não” uma frase por vez, com validação e alternativa.",
+  a:"Nas escolhas de primeira, você tendeu a reagir com força. É comum quando o corpo está em alerta. O próximo treino é a pausa com hora de volta e o reparo sem autopunição.",
+  e:"Nas escolhas de primeira, você tendeu a adiar ou evitar. Evitar alivia na hora, mas deixa o assunto pesando. Um primeiro passo é uma frase curta e verdadeira.",
+  x:"Nas escolhas de primeira, apareceram muitos rodeios, desculpas ou autocríticas. Treine frases curtas e diretas, em um tom calmo e firme."
+ }[dom];
+ var tem=Object.keys(S.badges).length,hab={};SC.forEach(function(c,i){if(c.turns.every(function(_,t){return S.best[key(i,t)]===3}))hab[c.h]=1});
+ var sa=[],sd=[];for(var i in S.suds){sa.push(S.suds[i].a);sd.push(S.suds[i].d)}
+ var pc=function(a,b){return b?Math.round(a/b*100):0};
+ var cbk=Object.keys(S.tarefas).filter(function(f){return S.tarefas[f].cb}),cbm=[0,1,2].map(function(i){return cbk.length?media(cbk.map(function(f){return S.tarefas[f].cb[i]})):0}),cbtxt=cbk.length?"capacidade "+f1(cbm[0])+", oportunidade "+f1(cbm[1])+", motivação "+f1(cbm[2]):"";
+ var estilos=[["s","Equilibradas"],["p","Cedendo"],["a","Reagindo"],["e","Evitando"],["x","Com rodeios"]];
+ var areas=["Dizer não","Fazer pedidos","Autocontrole","Apoiar com limites"];
+ var tf=Object.keys(S.tarefas).map(function(f){return FASES[f].tar[S.tarefas[f].deg][1]});
+ var resumo="Meu treino Entre Nós\nPontos: "+S.pts+" (nível "+(l+1)+", "+NOMES[l]+"). Sequência máxima: "+S.maxStreak+".\nMedidores nas escolhas de primeira: Objetivo "+med[0]+", Relação "+med[1]+", Autorrespeito "+med[2]+".\nComponentes: pensamento equilibrado "+pc(comp.pk,comp.np)+"%, frase assertiva "+pc(comp.vs,comp.vn)+"%, voz firme "+pc(comp.ct,comp.cn)+"%.\nDesconforto médio nos ensaios: "+(sa.length?f1(media(sa))+" antes, "+f1(media(sd))+" depois":"sem dados")+".\nO que ficou mais forte: "+nomeMed[melhor]+". O que quero treinar: "+nomeMed[pior]+".\nTarefas de casa escolhidas: "+(tf.length?tf.join(" | "):"nenhuma ainda")+"\n"+(cbtxt?"Plano COM-B (média de 0 a 10): "+cbtxt+".\n":"")+"Cenas que quero levar para a sessão: ________";
+ var h='<div class="cena"><div class="rot">Avaliação final</div><h2>Parabéns! Você completou o treino</h2><div style="text-align:center">'+planta(l+1)+'<div class="serif" style="font-size:1.4rem">Nível '+(l+1)+' · '+NOMES[l]+'</div></div>';
+ h+='<div class="grid"><div class="gi"><b>'+S.pts+'</b>Pontuação final</div><div class="gi"><b>'+Object.keys(S.done).length+'/'+SC.length+'</b>Cenários completados</div><div class="gi"><b>'+totalStars()+'/'+TOTAL_TURNS*3+'</b>Estrelas</div><div class="gi"><b>'+S.maxStreak+'</b>Maior sequência</div><div class="gi"><b>'+tem+'/'+CONQ.length+'</b>Conquistas</div></div>';
+ h+='<h3>Seus medidores, nas escolhas de primeira</h3>';
+ var cl=["c-o","c-r","c-a"];med.forEach(function(v,i){h+='<div class="med"><span>'+nomeMed[i]+'</span><div class="barra"><div class="'+cl[i]+'" style="width:'+v+'%"></div></div><b>'+v+'</b></div>'});
+ h+='<h3>Componentes do desempenho, de primeira</h3>';
+ [["Pensamento equilibrado",pc(comp.pk,comp.np)],["Frase assertiva",pc(comp.vs,comp.vn)],["Voz firme e calma",pc(comp.ct,comp.cn)]].forEach(function(x){h+='<div class="estilo"><span>'+x[0]+'</span><div class="barra"><div style="width:'+x[1]+'%"></div></div><b>'+x[1]+'%</b></div>'});
+ h+='<h3>Termômetro de desconforto</h3><p>'+(sa.length?'Nos ensaios, a média foi de <b>'+f1(media(sa))+'</b> antes para <b>'+f1(media(sd))+'</b> depois.':'Você não registrou o termômetro depois dos ensaios.')+'</p>';
+ h+='<h3>Antes e agora: quanto me custa</h3><p>Responda de novo, como você se sente hoje. Quanto menor, melhor.</p>';
+ var po=S.post||S.pre.slice();S.post=po;
+ areas.forEach(function(t,i){h+='<div class="ant"><span>'+t+'</span><div><div class="term" style="margin:0"><label for="po'+i+'">Antes '+S.pre[i]+', agora <b id="pov'+i+'">'+po[i]+'</b>/10</label><input id="po'+i+'" type="range" min="0" max="10" value="'+po[i]+'"></div></div></div>'});
+ h+='<p id="dpo" aria-live="polite"></p>';
+ h+='<h3>Seu jeito no jogo</h3>';
+ estilos.forEach(function(e){var p=Math.round(cont[e[0]]/n*100);h+='<div class="estilo"><span>'+e[1]+'</span><div class="barra"><div style="width:'+p+'%"></div></div><b>'+cont[e[0]]+'</b></div>'});
+ h+='<p>'+nota+' Isso mostra tendências do jogo, e não quem você é.</p>';
+ h+='<h3>Habilidades praticadas</h3><p>'+(Object.keys(hab).length?Object.keys(hab).map(function(k){return HAB[k].n}).join(", "):"Ainda nenhuma com três estrelas. Refaça uma cena para destravar.")+'</p>';
+ if(cbtxt){var mi=cbm.indexOf(Math.min.apply(null,cbm));h+='<h3>Seu plano COM-B</h3><p>Média das suas tarefas: '+cbtxt+'. O ponto que mais pede cuidado agora é <b>'+["capacidade","oportunidade","motivação"][mi]+'</b>.</p>'}
+ h+='<h3>Para levar à sessão</h3><textarea class="tx" id="resumo" style="min-height:170px" aria-label="Resumo para levar à sessão">'+resumo+'</textarea><div class="acoes"><button class="btn sec" id="copiaRes">Copiar resumo</button><span id="okRes" aria-live="polite"></span></div>';
+ h+='<div class="acoes"><button class="btn" id="novoJogo">Jogar novamente</button><button class="btn sec" id="vmapa">Voltar ao mapa</button><button class="btn sec" id="paraOf">Ir para o ensaio livre</button></div><p style="margin-top:14px">Com carinho, Paula.</p></div>';
+ $("#jogo").innerHTML=h;
+ function dpo(){var d=0;for(var i=0;i<4;i++)d+=S.pre[i]-S.post[i];$("#dpo").textContent=d>0?"Somando as quatro áreas, o custo percebido caiu "+d+" ponto(s). Isso é uma percepção sua, e vale conversar sobre ela.":(d===0?"Sem mudança na percepção por enquanto. Treino é repetição, e a tarefa de casa ajuda.":"O custo percebido subiu. Isso é informação útil, e vale levar para a sessão.")}
+ areas.forEach(function(_,i){$("#po"+i).addEventListener("input",function(){$("#pov"+i).textContent=this.value;S.post[i]=+this.value;dpo()})});dpo();
+ $("#copiaRes").addEventListener("click",function(){copiar($("#resumo").value,$("#okRes"))});
+ $("#novoJogo").addEventListener("click",function(){novo();registro();jogo()});
+ $("#vmapa").addEventListener("click",function(){S.view="mapa";jogo()});
+ $("#paraOf").addEventListener("click",function(){aba("oficina")});
+}
+
+/* ---------- Ensaio livre ---------- */
+var F=["d","e","a","r"];
+function frase(){
+ var t=F.map(function(k){return $("#f-"+k).value.trim()}).filter(Boolean).join(" ");
+ $("#prev").textContent=t||"Preencha os campos acima para ver a frase completa.";
+ return t;
+}
+F.forEach(function(k){$("#f-"+k).addEventListener("input",frase)});
+$("#ex").addEventListener("click",function(){
+ $("#f-sit").value="Dividir as tarefas de casa";
+ $("#f-d").value="Nos últimos dias, a louça tem ficado comigo.";
+ $("#f-e").value="Isso tem pesado para mim.";
+ $("#f-a").value="Você pode cuidar do jantar nos dias pares?";
+ $("#f-r").value="Assim a gente termina o dia com mais energia para ficar junto.";
+ frase();
+});
+$("#limpa").addEventListener("click",function(){["sit","d","e","a","r"].forEach(function(k){$("#f-"+k).value=""});frase()});
+function copiar(txt,aviso){
+ function fim(m){aviso.textContent=m;setTimeout(function(){aviso.textContent=""},2500)}
+ try{navigator.clipboard.writeText(txt).then(function(){fim("Copiado")},function(){fim("Selecione e copie manualmente")})}catch(e){fim("Selecione e copie manualmente")}
+}
+$("#copia").addEventListener("click",function(){var t=frase();if(t)copiar(t,$("#ok"))});
+function dif(){
+ var a=+$("#t1").value,b=+$("#t2").value;
+ $("#v1").textContent=a;$("#v2").textContent=b;
+ $("#difer").textContent=sudsTexto(a,b);
+}
+$("#t1").addEventListener("input",dif);$("#t2").addEventListener("input",dif);dif();
+
+/* ---------- Relaxamento ---------- */
+var rodando=false,ciclos=0,timer=null,fase=0,seg=0;
+function tick(){
+ var bola=$("#bola");
+ if(fase===0){bola.className="bola in";$("#fase").textContent="Inspire pelo nariz ("+(4-seg)+")";seg++;if(seg>=4){seg=0;fase=1}}
+ else{bola.className="bola out";$("#fase").textContent="Solte o ar devagar ("+(6-seg)+")";seg++;if(seg>=6){seg=0;fase=0;ciclos++;$("#ciclos").textContent="Ciclos: "+ciclos}}
+}
+$("#resp").addEventListener("click",function(){
+ if(rodando){clearInterval(timer);rodando=false;this.textContent="Começar";$("#fase").textContent="Pausa concluída. Como está o corpo agora?";$("#bola").className="bola"}
+ else{rodando=true;fase=0;seg=0;this.textContent="Parar";tick();timer=setInterval(tick,1000)}
+});
+var minSel=20;
+function hora(){
+ var d=new Date(Date.now()+minSel*60000),hh="";
+ try{hh=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}catch(e){hh="daqui a "+minSel+" minutos"}
+ $("#fraseHora").textContent="Estou no meu limite. Preciso de "+minSel+" minutos e volto às "+hh+" para a gente continuar.";
+}
+[10,20,30,45].forEach(function(m){
+ var b=document.createElement("button");b.className="btn sec";b.textContent=m+" min";b.setAttribute("aria-pressed",m===minSel);
+ b.addEventListener("click",function(){minSel=m;$$("#mins button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});hora()});
+ $("#mins").appendChild(b);
+});
+$("#copiaHora").addEventListener("click",function(){copiar($("#fraseHora").textContent,$("#okHora"))});
+hora();
+
+/* ---------- Registro ---------- */
+function registro(){
+ var tem={};SC.forEach(function(c,i){if(c.turns.every(function(_,t){return S.best[key(i,t)]===3}))tem[c.h]=1});
+ var h="";
+ Object.keys(HAB).forEach(function(k){
+  var H=HAB[k],ok=!!tem[k];
+  h+='<div class="hab'+(ok?'':' trava')+'"><h3>'+H.n+'</h3><div class="sig">'+H.t+(ok?'':' · bloqueada')+'</div>'+(ok?'<p>'+H.d+'</p><p><em>“'+H.ex+'”</em></p>':'<p>Conquiste três estrelas em todas as partes de uma cena que usa esta habilidade.</p>')+'</div>';
+ });
+ $("#grade").innerHTML=h;
+ var c="";
+ CONQ.forEach(function(x){var ok=!!S.badges[x.id];c+='<div class="hab'+(ok?'':' trava')+'"><h3>'+x.n+'</h3><div class="sig">'+(ok?'Conquistada':'Bloqueada')+'</div><p>'+x.d+'</p></div>'});
+ $("#conq").innerHTML=c;
+ var t="",ks=Object.keys(S.tarefas);
+ if(!ks.length)t='<div class="hab trava"><h3>Nenhuma tarefa ainda</h3><p>Ao fechar uma sessão, escolha um degrau de tarefa de casa para levar para a vida.</p></div>';
+ ks.forEach(function(f){var x=S.tarefas[f],ff=FASES[f];t+='<div class="hab"><h3>'+ff.n+'</h3><div class="sig">'+ff.tar[x.deg][0]+'</div><p>'+ff.tar[x.deg][1]+'</p>'+(x.acao||x.quando?'<p><em>Se '+esc(x.quando)+', então eu '+esc(x.acao||"")+'</em></p>':'')+(x.cb?'<p style="font-size:.85rem">COM-B: C '+x.cb[0]+' · O '+x.cb[1]+' · M '+x.cb[2]+'</p>':'')+'</div>'});
+ $("#tarefas").innerHTML=t;
+ $("#cont").textContent=Object.keys(tem).length+"/"+Object.keys(HAB).length;
+}
+
+/* ---------- Ajustes ---------- */
+$$("[data-aj]").forEach(function(b){b.addEventListener("click",function(){var on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);document.body.classList.toggle(b.dataset.aj,on)})});
+/* ---------- Altura para iframe ---------- */
+function altura(){try{if(window.parent!==window)window.parent.postMessage({tipo:"entre-nos-altura",h:document.documentElement.scrollHeight},"*")}catch(e){}}
+try{new MutationObserver(altura).observe(document.body,{childList:true,subtree:true,attributes:true})}catch(e){}
+window.addEventListener("resize",altura);window.addEventListener("load",altura);
+/* ---------- Início ---------- */
+jogo();registro();
+aba((location.hash||"").replace("#",""));
+window.addEventListener("hashchange",function(){aba((location.hash||"").replace("#",""))});
+})();
+</script>
+</body>
+</html>
